@@ -1,130 +1,130 @@
-# 动效工作台 · 图文指南
+# Motion Workbench · Illustrated Guide
 
-成片交付后，在浏览器里继续改：镜头挪位、变速、换字、调色、加动效、加音效，改完一键导出。
-本页按界面区域介绍每个功能。接入契约与制作规范见 [references/workbench.md](../references/workbench.md)，
-技术说明见 [workbench/README.md](README.md)。
+After the film is delivered, keep editing it in the browser: move shots, change speed, swap text, adjust color, add motion, add sound effects, then export in one click.
+This page walks through each feature by interface area. For the integration contract and production rules see [references/workbench.md](../references/workbench.md),
+and for technical notes see [workbench/README.md](README.md).
 
-## 怎么打开
+## How to open it
 
-skill 在交付收尾时会自动执行下面这条命令并打开浏览器；也可以随时手动运行：
+At delivery wrap-up the skill runs the command below automatically and opens the browser; you can also run it manually at any time:
 
 ```bash
-node workbench/scripts/open.mjs <成片工程目录>     # 首次运行会自动安装依赖
+node workbench/scripts/open.mjs <film project directory>     # the first run installs dependencies automatically
 ```
 
-- 地址固定为 `http://localhost:5198/`，带 `?import=project` 打开时会按成片清单把片子拆成多轨。
-- 同一版成片再次打开时保留你上次的改动；成片代码变了（清单内容哈希不同）才重新导入，旧改动压进撤销栈，⌘Z 可找回。
-- 所有改动自动保存在浏览器本地（localStorage），关页不丢。停止服务：`kill $(cat workbench/.dev.pid)`。
+- The address is fixed at `http://localhost:5198/`, and when opened with `?import=project` the film is broken into multiple tracks according to the film manifest.
+- Reopening the same version of the film keeps your last edits; only when the film code has changed (the manifest content hash differs) is it re-imported, with the old edits pushed onto the undo stack, and ⌘Z brings them back.
+- All edits are saved automatically in the browser (localStorage), so closing the page loses nothing. To stop the service: `kill $(cat workbench/.dev.pid)`.
 
-## 界面总览
+## Interface overview
 
-![工作台总览](docs/overview.png)
+![Workbench overview](docs/overview.png)
 
-五个区域，从左到右、从上到下：
+Five areas, left to right and top to bottom:
 
-| 区域 | 位置 | 干什么 |
+| Area | Location | What it does |
 |---|---|---|
-| 顶栏 | 顶部 | 工程名、撤销 / 重做、导出成片、导出 / 导入 JSON、重置示例 |
-| 素材库 | 左栏 | 成片单元、工程素材、150 张 demo 动效、音效与 BGM；点击预览、拖拽上轨 |
-| 预览 | 中央 | Remotion Player 实时预览 + 走带控制 |
-| 属性面板 | 右栏 | 选中片段的文案 / 字号 / 颜色、时间与变速、图层 |
-| 时间轨 | 底部 | 多轨编辑：挪动、裁边、分割、复制、变速、层序 |
+| Top bar | Top | Project name, undo / redo, export film, export / import JSON, reset example |
+| Asset library | Left column | Film units, project assets, 150 demo motions, sound effects and BGM; click to preview, drag onto the track |
+| Preview | Center | Live Remotion Player preview + transport controls |
+| Property panel | Right column | Copy / font size / color of the selected clip, time and speed, layers |
+| Timeline | Bottom | Multi-track editing: move, trim, split, duplicate, speed change, layer order |
 
-三条分隔线都可拖动，调整左右栏宽度和时间轨高度，尺寸会记住。
+All three dividers can be dragged to adjust the widths of the left and right columns and the height of the timeline, and the sizes are remembered.
 
-## 顶栏
+## Top bar
 
-![顶栏](docs/topbar.png)
+![Top bar](docs/topbar.png)
 
-- **工程名**：直接点击编辑，导出的 MP4 / JSON 文件名用它。
-- **撤销 / 重做**（⌘Z / ⇧⌘Z）：每次编辑手势一步；同一控件 0.8 秒内的连续输入合并为一步。
-- **导出成片**：把当前工程交给 dev server 用 Remotion 渲染，按钮上显示进度百分比；完成后变成「✓ 已导出 · 显示文件」，点它在 Finder 里定位 MP4（输出在 `workbench/exports/`）。导出时长精确到最后一个片段结束。
-- **导出 JSON / 导入**：工程是一份 JSON，可以存档、发给别人、或贴进 Remotion Studio 的 Props 面板。
-- **重置示例**：换回内置演示工程（可撤销）。
+- **Project name**: click to edit it directly; it is used as the file name of the exported MP4 / JSON.
+- **Undo / redo** (⌘Z / ⇧⌘Z): one step per editing gesture; continuous input on the same control within 0.8 seconds is merged into one step.
+- **Export film**: hands the current project to the dev server to render with Remotion, with the progress percentage shown on the button; when done it becomes "✓ Exported · Show file", and clicking it locates the MP4 in Finder (output is in `workbench/exports/`). The exported length is exact to the end of the last clip.
+- **Export JSON / Import**: the project is a JSON file, which can be archived, sent to someone else, or pasted into the Props panel of Remotion Studio.
+- **Reset example**: switch back to the built-in demo project (undoable).
 
-## 素材库
+## Asset library
 
-三个 tab，所有条目都是**点击 = 在中央预览，拖到时间轨 = 添加片段**。
+Three tabs, and for every entry **click = preview in the center, drag onto the timeline = add a clip**.
 
-### 素材
+### Media
 
-![素材 tab](docs/library-media.png)
+![Media tab](docs/library-media.png)
 
-- **导入成片**：按成片工程的 `src/workbench.ts` 清单重新拆解导入（一步撤销）。
-- **成片单元（可再加一份）**：片子里的每种镜头、字卡、字幕条、转场各是一张卡，标着时长与「可调参」。想在别处再来一段同款字卡，拖一份上轨即可。
-- **素材文件（工程 public/）**：成片工程自带的图片、视频，按目录折叠分组。
+- **Import film**: re-imports by breaking the film apart again according to the film project's `src/workbench.ts` manifest (one undo step).
+- **Film units (can add another copy)**: each kind of shot, title card, caption bar and transition in the film is a card, labeled with its duration and "Tunable". To get another title card of the same kind elsewhere, just drag a copy onto the track.
+- **Asset files (project public/)**: images and videos that come with the film project, grouped and collapsed by directory.
 
-### 动效库
+### Motion library
 
-![动效库 tab](docs/library-cards.png)
+![Motion library tab](docs/library-cards.png)
 
-- 「工作台」组是 4 张原生参数化卡：通用文字、Ink Press 字卡、解说字幕条、暖白闪转场，文案颜色字号全部可调。
-- 下面按画廊分类列出全部 **150 张 demo 动效**（开场与品牌、文字排版、数据图表……）。缩略图是定妆帧，**鼠标悬停才循环播放**，不会满屏乱闪。
-- 标签写着卡片时长；标「可调参」的卡在属性面板里有内容与样式栏。demo 卡上轨后可裁剪、变速、定格、做图层变换。
+- The "Workbench" group is 4 native parameterized cards: generic text, Ink Press title card, narration caption bar, and warm-white flash transition, with copy, color and font size all adjustable.
+- Below it, all **150 demo motions** are listed by gallery category (openers and brand, typography, data charts, ...). Thumbnails are poster frames, and **they loop only on mouse hover**, so the screen does not flash everywhere.
+- The label shows the card duration; cards marked "Tunable" have a content and style section in the property panel. Once a demo card is on the track it can be trimmed, speed-changed, frozen and given layer transforms.
 
-### 音效
+### Sound effects
 
-音效页提供 Freesound 搜索入口、本片音频和 BGM 备选。
+The sound page offers a Freesound search entry, this film's audio and BGM alternatives.
 
-- **本片音频**：成片工程 `public/` 里的音效，右侧「片中 ×N」是原片里的使用次数。
-- **Freesound**：点击入口找音效，让 Agent 按 [选材流程](../references/sfx-sourcing.md) 下载到本片，重新打开工作台后会列入本片音频。
-- **BGM 备选**：保留仓库 `assets/audio/bgm/` 中的 5 首音乐。
-- 音频片段上轨后可裁入、变速（playbackRate）、调音量，不会哑音。
+- **This film's audio**: the sound effects in the film project's `public/`, with "In film ×N" on the right showing how many times the original film uses each.
+- **Freesound**: click the entry to find sound effects and ask the agent to download them into this film following the [sourcing flow](../references/sfx-sourcing.md); after reopening the workbench they are listed under this film's audio.
+- **BGM alternatives**: the 5 tracks kept in the repo's `assets/audio/bgm/`.
+- Once an audio clip is on the track it can be trimmed in, speed-changed (playbackRate) and volume-adjusted, and it never goes silent.
 
-## 预览与走带
+## Preview and transport
 
-![预览区](docs/preview.png)
+![Preview area](docs/preview.png)
 
-- 中央是 Remotion Player，画面与最终渲染逐帧一致（像素级校验过）；改属性面板或拖动片段，预览即时跟随。
-- 走带条：⏮ 回到开头、▶ / ⏸ 播放（空格）、时间码（秒.帧 / 总长）、循环开关、画幅与帧率。
-- 点击画面本身也能播放 / 暂停；← / → 逐帧步进，按住 Shift 一次 10 帧。
-- 点素材库任意条目会切到**素材预览**模式，单独循环播放这张卡；点「返回工程」回到时间轴预览：
+- The center is the Remotion Player, and its picture is identical to the final render frame by frame (verified at the pixel level); changing the property panel or dragging a clip updates the preview instantly.
+- Transport bar: ⏮ back to the start, ▶ / ⏸ play (Space), timecode (seconds.frames / total length), loop toggle, aspect ratio and frame rate.
+- Clicking the picture itself also plays / pauses; ← / → step frame by frame, and holding Shift steps 10 frames at a time.
+- Clicking any entry in the asset library switches to **asset preview** mode, which loops that card on its own; click "Back to project" to return to the timeline preview:
 
-![素材预览](docs/card-preview.png)
+![Asset preview](docs/card-preview.png)
 
-## 属性面板
+## Property panel
 
-![属性面板](docs/inspector.png)
+![Property panel](docs/inspector.png)
 
-选中时间轨上的片段后，右栏分三节：
+After selecting a clip on the timeline, the right column has three sections:
 
-- **内容与样式**：由卡片声明的 schema 自动生成——文本、多行文本、滑杆、颜色、下拉、开关。成片里的镜头把语境级参数（字标、眉题、批注、字号、墨色、琥珀强调色、纸底……）都暴露在这里；动效节奏（弹入时长、缓动、相机路径）故意不暴露，避免调坏品相。
-- **时间与变速**：起点、时长（秒）、变速滑杆与 0.5× / 1× / 1.5× / 2× 快捷键、裁入点、「↺ 恢复原始时长」。卡片帧率与工程帧率不一致时这里会有一行提示。
-- **图层**：不透明度、缩放、位移 X / Y。
+- **Content and style**: generated automatically from the schema declared by the card: text, multi-line text, sliders, colors, dropdowns, toggles. For the shots in a film, the context-level parameters (wordmark, eyebrow, annotation, font size, ink color, amber accent color, paper background, ...) are all exposed here; the motion rhythm (pop-in duration, easing, camera path) is deliberately not exposed, to avoid spoiling the quality.
+- **Time and speed**: start, duration (seconds), a speed slider with 0.5× / 1× / 1.5× / 2× shortcuts, trim-in point, and "↺ Restore original duration". When the card's frame rate differs from the project's, a line of notice appears here.
+- **Layer**: opacity, scale, offset X / Y.
 
-底部「删除片段」等价于 Delete 键。
+"Delete clip" at the bottom is equivalent to the Delete key.
 
-## 时间轨
+## Timeline
 
-![时间轨](docs/timeline.png)
+![Timeline](docs/timeline.png)
 
-- **工具条**：✂ 分割（S，在播放头处切开选中片段）、复制（⌘D，接在原片段之后）、删除（Delete）、+ 轨道（加在最上层）、适配（缩放到刚好看全）、缩放滑杆。
-- **轨道头**：拖动左侧把手上下调整层序（上层盖住下层）；👁 隐藏 / 显示整轨；× 删除轨道。导入成片时轨序与原片 z 序一致：转场 > 字幕 > 叠加层 > 镜头 > 音乐 > 音效。
-- **片段**：拖动本体挪位置（自动吸附到其他片段的起止点）、上下拖到别的轨、拖两侧把手裁边（左边裁入、右边裁出）；片段上的徽标显示时长、变速倍率、裁入秒数、不透明度。
-- **标尺**：点击或拖动标尺跳转播放头；红线是当前播放头。
-- 同轨允许片段重叠（层级用多轨表达）。
+- **Toolbar**: ✂ Split (S, cuts the selected clip at the playhead), Duplicate (⌘D, placed right after the original clip), Delete (Delete), + Track (added on top), Fit (zoom to see everything), and the zoom slider.
+- **Track header**: drag the handle on the left up and down to change the layer order (upper layers cover lower ones); 👁 hide / show the whole track; × delete the track. When a film is imported, the track order matches the original z-order: transitions > captions > overlays > shots > music > sound effects.
+- **Clips**: drag the body to move it (it auto-snaps to the start and end points of other clips), drag it up or down onto another track, and drag the two side handles to trim (left trims the start, right trims the end); the badges on a clip show its duration, speed ratio, trim-in seconds and opacity.
+- **Ruler**: click or drag the ruler to jump the playhead; the red line is the current playhead.
+- Clips may overlap on the same track (layering is expressed with multiple tracks).
 
-## 快捷键
+## Keyboard shortcuts
 
-| 键 | 作用 |
+| Key | Action |
 |---|---|
-| 空格 | 播放 / 暂停 |
-| ← / → | 逐帧步进；按住 Shift 一次 10 帧 |
-| S | 在播放头处分割选中片段 |
-| ⌘D | 复制选中片段 |
-| Delete / Backspace | 删除选中片段 |
-| ⌘Z / ⇧⌘Z | 撤销 / 重做 |
+| Space | Play / pause |
+| ← / → | Step frame by frame; hold Shift for 10 frames at a time |
+| S | Split the selected clip at the playhead |
+| ⌘D | Duplicate the selected clip |
+| Delete / Backspace | Delete the selected clip |
+| ⌘Z / ⇧⌘Z | Undo / redo |
 
-## 一次典型的修改
+## A typical edit
 
-1. 交付后工作台自动打开，片子已拆好在时间轨上。
-2. 点时间轨上的「S1 墨线开场」，右栏把「字标」改成新品牌名、拖大「字标字号」，预览立刻更新。
-3. 觉得某段字幕太早，直接拖字幕片段挪后一点；想让镜头慢一点，变速滑到 0.8×。
-4. 从「动效库」拖一张「数据晨光开场」到最上层轨道当片头，从「音效」拖一条 whoosh 对齐它的起点。
-5. 点「导出成片」，等进度走完，「显示文件」拿到 MP4。
+1. After delivery the workbench opens automatically, with the film already broken apart on the timeline.
+2. Click "S1 Ink-line opener" on the timeline, change the "Wordmark" in the right column to the new brand name and enlarge the "Wordmark font size", and the preview updates immediately.
+3. If a caption comes too early, just drag the caption clip a bit later; to make a shot slower, slide its speed to 0.8×.
+4. Drag a "Data morning-light opener" from the "Motion library" onto the top track as an intro, and drag a whoosh from "Sound effects" to line up with its start.
+5. Click "Export film", wait for the progress to finish, and get the MP4 from "Show file".
 
-## 进阶
+## Going further
 
-- 让自己的成片能被逐属性编辑：镜头组件把语境参数做成 props + schema、写一份 `src/workbench.ts` 清单，见 [references/workbench.md](../references/workbench.md) §2–§3。
-- 验证拆解无损：`cd workbench && npm run parity`，逐帧比对导入结果与原片。
-- Remotion Studio 视角：`cd workbench && npm run studio`，每张卡都是一个合成，Props 面板与工作台 schema 同源。
+- To make your own film editable property by property: make the shot components expose context parameters as props + schema and write a `src/workbench.ts` manifest; see [references/workbench.md](../references/workbench.md) §2–§3.
+- To verify the break-apart is lossless: `cd workbench && npm run parity`, which compares the import result against the original film frame by frame.
+- Remotion Studio view: `cd workbench && npm run studio`; each card is a composition, and the Props panel shares its source with the workbench schema.
