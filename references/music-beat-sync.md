@@ -1,34 +1,34 @@
-# music-beat-sync — BGM 节奏分析与卡点方法论
+# music-beat-sync: BGM rhythm analysis and beat-sync methodology
 
-强节奏 BGM 的片子，**所有转场和关键动效必须落在拍上**。本文档给出从
-"拿到一首曲子"到"成片切点误差 ≤3 帧"的完整可复现流程。实测：一支
-70s、18 镜、131.97 BPM 的强鼓点宣传片按此法制作，渲后回测全部切点
-误差 ≤2.2f（感知阈值约 3f）。
+For a film with a strong-rhythm BGM, **all transitions and key motion must land on the beat**. This document gives the complete reproducible flow from
+"you have a piece of music" to "cut-point error in the finished film ≤3 frames". Measured: a
+70s, 18-shot, 131.97 BPM promo with strong drum hits was made this way, and after rendering the back-test showed all cut-point
+errors ≤2.2f (the perception threshold is about 3f).
 
-## 目录
+## Contents
 
-- 何时启用
-- 节拍网格测定
-- 鼓点分类与能量结构
-- 网格验收与产物
-- 用拍号编排时间线
-- 渲后回测
-- 工具备忘
+- When to enable
+- Measuring the beat grid
+- Drum-hit classification and energy structure
+- Grid acceptance and artifacts
+- Arranging the timeline in beat numbers
+- Post-render back-test
+- Tool notes
 
-## 0. 何时启用
+## 0. When to enable
 
-阶段 0 先检查用户是否已指定音乐。
-- 已选好 → 走本文档：先分析节奏，再让分镜的每个切点/动效锚到拍号
-- 未选 → BGM 选型放到阶段 6（见 pipeline.md），此时动效时间线按
-  内容节奏排，不强行卡点
+In stage 0, first check whether the user has specified music.
+- Already chosen → follow this document: analyze the rhythm first, then anchor every cut point / motion in the storyboard to beat numbers
+- Not chosen → BGM selection is deferred to stage 6 (see pipeline.md), and the motion timeline is
+  laid out by content rhythm, without forcing beat-locking
 
-**铁律：音乐先行。** 网格没验收通过之前不设计分镜；时长对不上时改
-时间参数，不删改用户文案。分析全程用浮点秒记录时刻，**换算成帧只发生
-在进 Remotion 的最后一步**（提前取整会让误差在管线里滚雪球）。
+**Iron rule: music comes first.** Do not design the storyboard until the grid has passed acceptance; when durations do not fit, change
+the timing parameters and do not cut or alter the user's copy. Record moments in floating-point seconds throughout the analysis, and **convert to frames only at the last step
+into Remotion** (rounding early lets the error snowball through the pipeline).
 
-## 1. 节拍网格测定（不要相信 beat_track 的 tempo 标量）
+## 1. Measuring the beat grid (do not trust the tempo scalar of beat_track)
 
-用 `uv run --with librosa --with scipy --python 3.11` 跑一次性脚本：
+Run a one-off script with `uv run --with librosa --with scipy --python 3.11`:
 
 ```python
 import numpy as np, librosa
@@ -36,42 +36,42 @@ import numpy as np, librosa
 y, sr = librosa.load("bgm.mp3", sr=None, mono=True)
 tempo, beats = librosa.beat.beat_track(y=y, sr=sr, tightness=400, units="time")
 
-# 关键一步：对 beat 序列做最小二乘等距网格拟合，求真实 BPM 与相位。
-# beat_track 返回的 tempo 标量可能偏差 2%+（实测 129.2 vs 真值 131.97），
-# 但它输出的 beat 时刻序列本身是好的——用整个序列拟合直线 t_i = t0 + i*T：
+# The key step: fit an equally spaced grid to the beat sequence by least squares, to get the true BPM and phase.
+# The tempo scalar returned by beat_track can be off by 2%+ (measured 129.2 vs the true 131.97),
+# but the beat time sequence it outputs is itself good: fit the line t_i = t0 + i*T over the whole sequence:
 i = np.arange(len(beats))
 A = np.vstack([i, np.ones_like(i)]).T
 (T, t0), *_ = np.linalg.lstsq(A, beats, rcond=None)
 bpm = 60.0 / T
 residual = beats - (t0 + i * T)
-print(f"BPM={bpm:.2f}  t0={t0:.4f}s  T={T:.5f}s  残差±{np.abs(residual).max()*1000:.0f}ms")
+print(f"BPM={bpm:.2f}  t0={t0:.4f}s  T={T:.5f}s  residual ±{np.abs(residual).max()*1000:.0f}ms")
 ```
 
-验收标准：残差 ≤ ±15ms（半帧内）说明曲子是机器鼓点、网格可信；
-残差大说明有变速段，需要分段拟合。
+Acceptance criterion: a residual ≤ ±15ms (within half a frame) means the track has machine drums and the grid is trustworthy;
+a large residual means there are tempo-change sections and a piecewise fit is needed.
 
-**半倍/双倍歧义必查**：beat 检测常在 2x/0.5x 之间跳（70 BPM 报成
-140）。判据不是听感，是下一节的鼓点数据——正确的网格下 kick 应该
-主要落在整数拍；如果 kick 一半落拍一半落半拍，多半是网格快了一倍。
-拿 0.5x/1x/2x 三个候选按 §3 的指标各算一遍分数，选覆盖率最高的。
+**The half / double ambiguity must be checked**: beat detection often jumps between 2x / 0.5x (70 BPM reported as
+140). The criterion is not how it sounds but the drum-hit data of the next section: under the correct grid the kicks should
+mostly land on whole beats; if half of the kicks land on the beat and half on the half-beat, the grid is most likely twice too fast.
+Score the three candidates 0.5x / 1x / 2x with the metrics of §3, and pick the one with the highest coverage.
 
-**复杂曲先分离鼓 stem**：人声/贝斯厚的编曲会把鼓的攻击埋掉，
-beat_track 和 onset 都会漂。轻量方案 `librosa.effects.hpss` 取打击
-成分；重方案 Demucs 分离整条鼓轨（见 §6），之后所有鼓点检测都在
-鼓 stem 上做，不在全混音上做。
+**For complex tracks, separate the drum stem first**: arrangements with heavy vocals / bass bury the drum attacks,
+and both beat_track and onset detection drift. The lightweight option is `librosa.effects.hpss` to take the percussive
+component; the heavy option is Demucs to separate the whole drum track (see §6), and after that all drum-hit detection runs
+on the drum stem, not on the full mix.
 
-## 2. 鼓点分类与能量结构（决定什么钉在哪一拍）
+## 2. Drum-hit classification and energy structure (deciding what gets pinned to which beat)
 
-### 2a. 三分类瞬态检测
+### 2a. Three-class transient detection
 
-不同鼓件驱动不同类型的动效，分频段各测一遍（在鼓 stem 或 hpss
-打击成分上）：
+Different drum parts drive different kinds of motion; measure each frequency band separately (on the drum stem or the hpss
+percussive component):
 
-| 类别 | 频段 | 驱动的动效 |
+| Class | Band | Motion it drives |
 |------|------|-----------|
-| kick | 40–160 Hz | 冲击 / slam / 骤缩——画面"被砸"的一拍 |
-| snare | 150–500 Hz 体 + 1–3 kHz 打击面（两者都要有） | 替换 / 闪切 / 构图切换——"换一件事"的一拍 |
-| hihat | 6–14 kHz | 微动密度——hihat 密的段落微动效可以密，稀的段落必须收 |
+| kick | 40–160 Hz | Impact / slam / sudden shrink, the beat where the picture "gets hit" |
+| snare | 150–500 Hz body + 1–3 kHz strike face (both must be present) | Replace / flash cut / composition switch, the beat of "changing to another thing" |
+| hihat | 6–14 kHz | Micro-motion density: where hihats are dense, micro-motion can be dense; where sparse, it must be pulled back |
 
 ```python
 from scipy.signal import butter, sosfilt
@@ -81,177 +81,176 @@ def band_env(y, sr, lo, hi):
     return env, librosa.times_like(env, sr=sr)
 
 kick_env, times = band_env(y, sr, 40, 160)
-# 把每个整数拍位置的 env 能量列出来，排序找最强 hit：
+# List the env energy at each whole-beat position and sort to find the strongest hits:
 for n in range(int((times[-1]-t0)/T)):
     t = t0 + n*T
     e = kick_env[np.argmin(np.abs(times - t))]
-    # 记录 (拍号 n, 能量 e)，取 top 若干作为"大 slam 候选拍"
+    # Record (beat number n, energy e) and take the top few as "big slam candidate beats"
 ```
 
-命中记成 `{t 秒, s 强度, k 类别}` 的列表存档，设计分镜时按类别取用。
+Archive the hits as a list of `{t seconds, s strength, k class}` and pick from it by class when designing the storyboard.
 
-**命中表是候选池，不是触发器。** 检测到的每个 kick 不等于都要配一次
-画面冲击——强鼓点曲（tech-house 类）kick 几乎每拍都有，逐拍执行
-"被砸"就是"镜头随节奏抖动"（实际用户投诉，见 aesthetic-rules R4）。
-kick→冲击的映射只用于从候选池里选出 §2b 的最强 hit（全片 2–3 处）；
-其余 kick 只作为切点和元素级动效的**时机**参照，不驱动画面幅度。
+**The hit table is a candidate pool, not a trigger.** Not every detected kick needs a picture impact —
+in strong-drum tracks (tech-house types) there is a kick on almost every beat, and executing "get hit" on every beat
+becomes "the camera shakes with the rhythm" (an actual user complaint, see aesthetic-rules R4).
+The kick → impact mapping is used only to pick the strongest hits of §2b from the candidate pool (2–3 in the whole film);
+all other kicks serve only as **timing** references for cut points and element-level motion, and do not drive picture amplitude.
 
-### 2b. RMS 能量曲线与结构表
+### 2b. RMS energy curve and structure table
 
-`librosa.feature.rms` 拉全曲能量曲线，配合鼓点密度切出段落边界。
-产出两样东西进设计 spec：
+Pull the whole-track energy curve with `librosa.feature.rms`, and together with the drum-hit density cut out the section boundaries.
+Two things go into the design spec:
 
-- **音乐结构表**：能量从第几拍起满、breakdown/静默段在第几拍——
-  分镜的能量曲线要贴着它排（breakdown 处放品牌呼吸位是天然结构），
-  高能段镜头可以多层动效并行，低能段收到 1–2 层
-- **最强 hit 拍号清单**：全片 2–3 个最大 slam（开题/高潮/收尾）
-  必须钉在这些拍上
+- **Music structure table**: from which beat the energy is full, and at which beats the breakdown / silent sections are.
+  The storyboard's energy curve should be laid out along it (placing the brand's breathing spot at the breakdown is a natural structure);
+  high-energy shots can run several layers of motion in parallel, and low-energy sections collapse to 1–2 layers
+- **Strongest-hit beat list**: the 2–3 biggest slams of the whole film (opening statement / climax / finish)
+  must be pinned to these beats
 
-**易错点（实测踩过）**：最大 slam 钉在了 b52.5（两拍之间）而最强
-kick 在整数拍 b52 上，渲后回测偏差 +5.75f。强鼓点曲的重音几乎总在
-整数拍上，半拍钉点必须有 env 数据支持，不能凭听感。
+**Pitfall (hit in practice)**: the biggest slam was pinned to b52.5 (between two beats) while the strongest
+kick was on whole beat b52, and the post-render back-test showed a +5.75f deviation. The accents of strong-drum tracks almost always fall
+on whole beats, and a half-beat pin must be supported by env data and cannot rest on how it sounds.
 
-## 3. 网格验收与产物（先验收，后分镜）
+## 3. Grid acceptance and artifacts (accept first, storyboard after)
 
-拿候选网格（含 0.5x/1x/2x）逐一对齐最近的真实鼓点瞬态，算四个指标：
+Take the candidate grids (including 0.5x / 1x / 2x) and align each to the nearest real drum transient, computing four metrics:
 
-| 指标 | 含义 | 门槛 |
+| Metric | Meaning | Threshold |
 |------|------|------|
-| match | 网格拍命中真实瞬态的比例 | ≥98% |
-| mean_abs_ms | 平均绝对对齐误差 | <10ms |
-| drift | 残差对时间做线性回归的斜率（漂移） | 全曲累计 <5ms |
-| 首拍有效性 | 网格第 0 拍是否落在真实的音乐攻击上 | 必须 |
+| match | Fraction of grid beats that hit a real transient | ≥98% |
+| mean_abs_ms | Mean absolute alignment error | <10ms |
+| drift | Slope of the linear regression of the residual over time (drift) | Cumulative over the whole track <5ms |
+| First-beat validity | Whether grid beat 0 falls on a real musical attack | Required |
 
-按分数选出获胜网格，把**所有候选和获胜理由**写进分析产物留档。
-拿不准时给候选网格各合成一条 click 轨叠回原曲听一遍，但最终以
-指标定夺，不以听感定夺。
+Pick the winning grid by score and write **all candidates and the reasons for the winner** into the analysis artifact for the record.
+When unsure, synthesize a click track for each candidate grid and lay it over the original track to listen, but the final decision is by
+metrics, not by ear.
 
-分析产物随项目留档（是每一个切点的审计链）：
+The analysis artifacts are kept with the project (the audit chain of every cut point):
 
 ```text
 analysis/
   beat_data.json    # bpm, t0, T, beats[], hits[{t,s,k}], rms[], sections[]
-  grid_drift.json   # 各候选网格的 match/误差/漂移 与获胜理由
-  click_*.wav       # 候选 click 轨（可选，听感复核用）
+  grid_drift.json   # match / error / drift of each candidate grid and the reasons for the winner
+  click_*.wav       # candidate click tracks (optional, for auditory review)
 ```
 
-`beat_data.json` 里的时刻永远是浮点秒、不预取整；下游只依赖
-`bpm / beats / hits / rms / sections` 这几个字段名。
+The moments in `beat_data.json` are always floating-point seconds and never pre-rounded; downstream depends only on the
+field names `bpm / beats / hits / rms / sections`.
 
-## 4. 时间线用拍号写，不用帧号写
+## 4. Write the timeline in beat numbers, not frame numbers
 
-Remotion 项目里把网格常量化，一切镜头边界/动效关键帧用 `beatF()` 表达：
+In the Remotion project, turn the grid into constants, and express every shot boundary / motion keyframe with `beatF()`:
 
 ```ts
 export const FPS = 30;
-export const SOURCE_BEAT0 = 0.2244;  // 源音乐分析 t0，秒，与 beat_data.json 一致
-export const BEAT_INT = 0.45465;     // T，秒
-export const OUTPUT_AUDIO_OFFSET_SEC = 0; // 渲后回测确认有输出音轨偏移时填实测值（§5b）
+export const SOURCE_BEAT0 = 0.2244;  // t0 of the source music analysis, seconds, matching beat_data.json
+export const BEAT_INT = 0.45465;     // T, seconds
+export const OUTPUT_AUDIO_OFFSET_SEC = 0; // fill in the measured value once the post-render back-test confirms an output audio offset (§5b)
 export const beatT = (n: number) =>
-  SOURCE_BEAT0 + OUTPUT_AUDIO_OFFSET_SEC + n * BEAT_INT;           // 拍→秒
-export const beatF = (n: number) => Math.round(beatT(n) * FPS);    // 拍→帧
+  SOURCE_BEAT0 + OUTPUT_AUDIO_OFFSET_SEC + n * BEAT_INT;           // beat → seconds
+export const beatF = (n: number) => Math.round(beatT(n) * FPS);    // beat → frames
 
 export const SHOTS = {
   s0_open:  { from: 0,        to: beatF(8) },
   s1_slam:  { from: beatF(8), to: beatF(16) },
-  // …每个镜头边界都是 beatF(整数拍)；镜头内部动效用局部拍：
+  // …every shot boundary is beatF(whole beat); motion inside a shot uses local beats:
 };
 export const localBeat = (shot: {from: number}, n: number) => beatF(n) - shot.from;
 ```
 
-好处：换曲/换段落时改两个常量全片重排；SFX 钉帧表也写 `beatF(n)`，
-与画面共用同一事实源，永不错位。源分析值与渲染偏移分开记账：
-`SOURCE_BEAT0` 是审计真值永不改，输出偏移只进 `OUTPUT_AUDIO_OFFSET_SEC`。
+The benefit: when you change the track or the section, changing two constants re-lays the whole film; the SFX frame-pin table also uses `beatF(n)`,
+sharing one source of truth with the picture, so they never drift apart. The source analysis value and the render offset are kept in separate books:
+`SOURCE_BEAT0` is the audited true value and never changes, and the output offset goes only into `OUTPUT_AUDIO_OFFSET_SEC`.
 
-**锚点绑定规则**（哪些用网格、哪些用真实瞬态）：
+**Anchor binding rules** (which use the grid and which use real transients):
 
-- 密集规则切点（每拍/每两拍一切）→ 用获胜网格的 `beatF(n)`
-- 稀疏重音、孤立定格 → **钉真实瞬态**，不用网格插值点（网格在稀疏
-  处的微小漂移会被单个重音放大成可感偏差）
-- 结尾定格 → 最后一个真实瞬态 + RMS 静默确认（防止钉在余韵尾巴上）
-- 视频素材/SFX 按**内部峰值**对齐，不按文件头对齐：
-  `素材起始 = 目标拍时刻 − (峰值时刻 − 裁剪偏移)`；峰值用音频能量
-  包络或 FFmpeg 帧差定位
+- Dense regular cut points (one cut per beat / per two beats) → use `beatF(n)` of the winning grid
+- Sparse accents, isolated freezes → **pin to the real transient**, not to a grid interpolation point (a tiny drift of the grid
+  in sparse places is magnified by a single accent into a perceptible deviation)
+- Ending freeze → the last real transient + RMS silence confirmation (to avoid pinning on the reverb tail)
+- Video material / SFX align by **internal peak**, not by file head:
+  `material start = target beat time − (peak time − trim offset)`; locate the peak with the audio energy
+  envelope or FFmpeg frame difference
 
-设计规矩：
-- 镜头时长以拍为单位（4/8 拍一镜），加速段可用半拍/四分之一拍阶梯
-  （如 CUT_BEATS = [48, 49.5, 50.5, 51, 51.25] 的收敛逼近）
-- 每拍一动作的步进类镜头（清单逐项、马赛克逐格）直接 map 拍号
-- BGM 鼓点已密时 SFX 克制：只钉画面独有动作，大 slam 只给 2–3 处，
-  其余让位给 BGM 的鼓
-- **全画面级冲击有硬上限**（整画面 scale 泵/震屏/闪帧/负片帧等一切
-  作用于整画面或相机层的瞬时冲击）：全片 ≤3 处、与 §2b 最强 hit
-  清单一一对应、相邻两处间隔 ≥16 拍；节拍泵类连打单次 ≤4 拍
-  且全片 ≤1 次，打完接足 hold（各卡标注值是底线）。
-  计数单位是**一次手法使用**（一张卡的一次应用 = 一个名额），含
-  多次内部闪帧的卡（连闪/多刀切串）不逐帧重复计数，其内部
-  结构由各卡自身的参数表与次数上限管辖
-- **卡点动效默认落在主角元素层**（卡片/标题/数字），整画面与相机层
-  默认不参与逐拍运动；"每拍一动作"指内容步进（清单逐项/马赛克
-  逐格），不是画面幅度脉冲
-- 结构性运动（形变/运镜/位姿）用连续帧函数；冲击事件（出现/替换/
-  闪/骤缩）在选定的那一帧上开关。多层动效同帧命中构成重音；要错
-  开只错 1–2 帧且必须是设计意图，不允许来自取整的意外错位
+Design rules:
+- Shot durations are in beats (4 / 8 beats per shot), and accelerating sections can use half-beat / quarter-beat steps
+  (such as the converging approach of CUT_BEATS = [48, 49.5, 50.5, 51, 51.25])
+- Step-type shots with one action per beat (list items one by one, mosaic cell by cell) map directly to beat numbers
+- When the BGM drums are already dense, keep SFX restrained: pin only actions unique to the picture, give big slams to only 2–3 places,
+  and leave the rest to the BGM's drums
+- **Full-frame impacts have a hard cap** (any instantaneous impact that acts on the whole frame or the camera layer: whole-frame scale pumps,
+  screen shake, flash frames, negative frames and so on): ≤3 in the whole film, one-to-one with the strongest-hit
+  list of §2b, with adjacent ones ≥16 beats apart; beat-pump types hit consecutively at most 4 beats at a time
+  and at most once in the whole film, followed by a full hold (the values marked on each card are the floor).
+  The counting unit is **one use of a technique** (one application of one card = one slot); a card with
+  several internal flash frames (rapid flashes / multi-cut chains) does not count each frame again, and its internal
+  structure is governed by the card's own parameter table and count limits
+- **Beat-locked motion by default lands on the hero element layer** (card / title / number); the whole frame and camera layer
+  by default do not take part in per-beat motion; "one action per beat" means content stepping (list items one by one, mosaic
+  cell by cell), not a picture amplitude pulse
+- Structural motion (morph / camera move / pose) uses continuous frame functions; impact events (appear / replace /
+  flash / sudden shrink) switch on and off at the chosen frame. Several layers of motion hitting on the same frame form an accent; to
+  offset them, offset by only 1–2 frames and it must be a design intent, never an accident from rounding
 
-## 5. 渲后回测（闭环，必做）
+## 5. Post-render back-test (closed loop, mandatory)
 
-### 5a. 两种误差分开报，不混为一谈
+### 5a. Report the two kinds of error separately, not mixed together
 
-- **音频真值误差**：设计切点秒值 vs 真实瞬态秒值的距离，验的是
-  分析管线；门槛：平均 <5ms，全部 ±33ms 内，90% 在 ±15ms 内
-- **视觉量化误差**：秒值换算到最近可渲染帧引入的取整误差，验的是
-  帧率够不够；`beatF()` 取整那一步的误差就是它，逐锚点记录
+- **Audio ground-truth error**: the distance between the designed cut-point seconds and the real transient seconds, which verifies
+  the analysis pipeline; thresholds: mean <5ms, all within ±33ms, and 90% within ±15ms
+- **Visual quantization error**: the rounding error introduced by converting seconds to the nearest renderable frame, which verifies
+  whether the frame rate is sufficient; the error at the `beatF()` rounding step is exactly this, recorded anchor by anchor
 
-最近帧取整的误差上限由 FPS 决定：30fps 是 ±16.7ms、60fps 是
-±8.3ms、120fps 是 ±4.2ms。**30fps 交付不要声称 <5ms 的视觉精度**；
-量化误差报表超出容忍时升帧率，而不是去改音频分析。
+The upper bound of nearest-frame rounding error is set by FPS: 30fps is ±16.7ms, 60fps is
+±8.3ms, and 120fps is ±4.2ms. **A 30fps delivery must not claim <5ms visual precision**; when the quantization error report exceeds tolerance, raise the frame rate, and do not
+change the audio analysis.
 
-### 5b. 渲出成片抽音轨回测
+### 5b. Extract the audio track from the rendered film and back-test
 
 ```bash
 ffmpeg -i out/promo.mp4 -vn -acodec pcm_s16le /tmp/render-audio.wav
 ```
 
-对渲出音轨重跑第 1 步的网格拟合（BGM 从视频里量，不从源文件量——
-这样连音频编码/对齐偏移一起验），然后逐一对比：
-**设计切点帧号 vs 最近测得拍的帧号**，输出误差表。
+Rerun the grid fit of step 1 on the rendered audio track (measure the BGM from the video, not from the source file,
+so that audio encoding / alignment offset is verified at the same time), then compare one by one:
+**the designed cut-point frame number vs the frame number of the nearest measured beat**, and output an error table.
 
-| 判定 | 误差 |
+| Verdict | Error |
 |------|------|
-| 合格 | ≤3f（感知阈值） |
-| 理想 | ≤1.5f |
-| 必修 | >3f 的任何切点 |
+| Pass | ≤3f (perception threshold) |
+| Ideal | ≤1.5f |
+| Must fix | Any cut point >3f |
 
-误差超标的钉点回第 4 步改拍号或帧偏移，重渲再测，直到全表合格。
+Pin points that exceed the limit go back to step 4 to change the beat number or frame offset, then re-render and re-measure until the whole table passes.
 
-**系统性同向偏移先查输出音轨偏移，不逐点手改。** 误差表若呈同向
-等量偏移（所有切点一致 +N 帧），根因几乎总是渲染输出链路的音轨
-偏移（AAC encoder priming 等编码/封装环节，48kHz 典型 ≈1.28f，
-机制与实测方法见 sound-design §4.6），不是节拍分析错。诊断：拿
-BGM 原文件与渲出音轨做归一化交叉相关量出偏移量。修复：**输出偏移
-单设常量，不写回源分析值**——`beat_data.json` 里的 t0 是源音乐的
-分析真值和审计基准，混入渲染偏移会在换 codec/重新分析时造成二次
-补偿。代码里分开记账：
+**For a systematic same-direction offset, check the output audio track offset first, and do not hand-edit point by point.** If the error table shows a same-direction
+equal offset (all cut points +N frames), the root cause is almost always the audio track offset of the render output chain
+(AAC encoder priming and other encoding / muxing steps, typically ≈1.28f at 48kHz;
+the mechanism and measurement method are in sound-design §4.6), not a wrong beat analysis. Diagnosis: take the
+BGM source file and the rendered audio track and measure the offset with normalized cross-correlation. The fix: **set the output offset
+as a separate constant and do not write it back into the source analysis value**. The t0 in `beat_data.json` is the true analysis value and audit baseline
+of the source music, and mixing the render offset into it causes double compensation when the codec changes or the track is re-analyzed. Keep separate books in code:
 
 ```ts
-export const SOURCE_BEAT0 = 0.2244;        // 源音乐分析 t0，与 beat_data.json 一致，永不掺入渲染偏移
-export const OUTPUT_AUDIO_OFFSET_SEC = 0.0427; // 输出音轨偏移，按渲染管线实测（sound-design §4.6）
+export const SOURCE_BEAT0 = 0.2244;        // t0 of the source music analysis, matching beat_data.json, never mixed with the render offset
+export const OUTPUT_AUDIO_OFFSET_SEC = 0.0427; // output audio track offset, measured per render pipeline (sound-design §4.6)
 export const beatT = (n: number) => SOURCE_BEAT0 + OUTPUT_AUDIO_OFFSET_SEC + n * BEAT_INT;
 ```
 
-全片切点随 `beatT` 一次归位，**不要逐锚点手改拍号**；SFX 侧的补偿
-走 sound-design §4.6 的同一常量。这类错位的观感危害不止"不准"：
-冲击画面差 2–3 帧听不出是跟着鼓的，合理的卡点动效会被读作无端抖动。
+All cut points of the film fall into place at once through `beatT`, so **do not hand-edit beat numbers anchor by anchor**; the SFX-side compensation
+uses the same constant via sound-design §4.6. The harm of this kind of misalignment is more than "inaccurate":
+an impact that is 2–3 frames off cannot be heard to follow the drum, and a reasonable beat-locked motion is read as pointless shake.
 
-## 6. 工具备忘
+## 6. Tool notes
 
-- librosa 不在系统 python：`uv run --with librosa --with scipy --python 3.11 script.py`
-- 只有人声/复杂编曲的曲子 beat_track 会漂：先用 `librosa.effects.hpss`
-  分离打击成分再测；仍不干净时上 Demucs 分离鼓轨——
-  `uvx --from demucs demucs --two-stems=drums -n htdemucs bgm.mp3 -o analysis/`，
-  之后 §1/§2 全部在 `drums.wav` 上跑
-- BPM 拿不稳（多方法交叉验证）：madmom 的 RNN+DBN 和 Essentia 的
-  RhythmExtractor2013 可作 librosa 之外的第二、第三票；三者对不齐时
-  回 §3 用瞬态覆盖率投票，不猜
-- 变速曲（DJ 转场、accelerando）：先用 librosa 局部 tempogram
-  （约 5s 窗）确认变速点，再按能量段分段拟合，各段各自 t0/T
+- librosa is not in the system python: `uv run --with librosa --with scipy --python 3.11 script.py`
+- beat_track drifts on tracks with only vocals / complex arrangements: first separate the percussive component with `librosa.effects.hpss`
+  and then measure; when still not clean, use Demucs to separate the drum track:
+  `uvx --from demucs demucs --two-stems=drums -n htdemucs bgm.mp3 -o analysis/`,
+  after which all of §1/§2 runs on `drums.wav`
+- When the BPM cannot be pinned down (cross-validate with several methods): madmom's RNN+DBN and Essentia's
+  RhythmExtractor2013 can serve as the second and third vote besides librosa; when the three do not agree,
+  go back to §3 and vote by transient coverage, and do not guess
+- Tempo-changing tracks (DJ transitions, accelerando): first confirm the tempo-change points with librosa's local tempogram
+  (about a 5s window), then fit piecewise by energy section, with each section having its own t0 / T

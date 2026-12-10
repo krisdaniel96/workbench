@@ -1,170 +1,169 @@
-# sound-design — 声音设计
+# sound-design: sound design
 
-声音是时间线级资产：集中管理 SFX 钉帧表，场景组件不内嵌音频。
-新制作与换音统一从 **Freesound** 搜索、下载，操作见 [sfx-sourcing.md](sfx-sourcing.md)。
-仓库不再维护共享 SFX 库；模板的历史音频只用于原样预览与回归验证。
+Sound is a timeline-level asset: manage the SFX frame-pin table centrally, and scene components do not embed audio.
+New productions and sound replacements all search and download from **Freesound**; see [sfx-sourcing.md](sfx-sourcing.md) for the operations.
+The repo no longer maintains a shared SFX library; the template's historical audio is used only for as-is preview and regression verification.
 
-## 1. 方法
+## 1. Method
 
-1. 分镜阶段记下动作、材质、时长和音色；画面时间线锁定后再精确钉 SFX。
-   用户已指定 BGM 的卡点片仍先按 [music-beat-sync.md](music-beat-sync.md) 分析再分镜。
-2. 先铺 BGM 定能量骨架，再钉画面独有动作。强鼓点本身已有节拍，不给每拍重复加 impact。
-3. SFX 按片种与真实声源选：whoosh（运镜）、impact（落地）、riser（铺垫）、
-   sparkle（光效）、transition（转场），有辨识度的动作另配真实拟音。
-4. 候选在成片语境中试听。下载量、评分、描述、波形是筛选证据，不能被写成“已经听过”。
-5. 下载到当前工程 `public/audio/sfx/`，随文件保留 `audio-manifest.json` 与
-   `FREESOUND-CREDITS.md`；Remotion 只读这些固定本地文件，渲染时不联网找音。
-6. 声音时间表从 `SHOTS` 派生并供工作台复用；时间线变更后逐条复核，最终按
-   [final-review.md](final-review.md) 的 A 项验收。
+1. In the storyboard stage note down the action, material, duration and timbre; pin SFX precisely only after the picture timeline is locked.
+   For a beat-synced film where the user has already specified BGM, still analyze per [music-beat-sync.md](music-beat-sync.md) first and then storyboard.
+2. Lay the BGM first to set the energy skeleton, then pin the actions unique to the picture. Strong drum hits already carry the beat, so do not add an impact on every beat.
+3. Choose SFX by film type and real sound source: whoosh (camera moves), impact (landings), riser (build-up),
+   sparkle (light effects), transition (transitions), and give recognizable actions real Foley as well.
+4. Audition candidates in the context of the film. Download counts, ratings, descriptions and waveforms are screening evidence and must not be written up as "already listened to".
+5. Download into the current project's `public/audio/sfx/`, keeping `audio-manifest.json` and
+   `FREESOUND-CREDITS.md` alongside the files; Remotion reads only these fixed local files and does not go online to look for sound at render time.
+6. The sound timetable is derived from `SHOTS` and reused by the workbench; after any timeline change recheck entry by entry, and accept it finally against the A items of
+   [final-review.md](final-review.md).
 
-## 2. BGM 选型与混音
+## 2. BGM selection and mixing
 
-Freesound 路线负责 SFX。BGM 保留用户指定音乐或 `assets/audio/bgm/` 的备选，
-授权见 `assets/audio/ATTRIBUTION.md`，不能把 SFX 许可套到音乐上。
+The Freesound route handles SFX. For BGM, keep the music the user specified or the alternatives in `assets/audio/bgm/`,
+with licensing in `assets/audio/ATTRIBUTION.md`; the SFX license must not be applied to music.
 
-- 音乐能量应匹配片子结构。产品宣传片可优先试鼓点清楚的电子底；用户的调性要求优先。
-  候选曲垫进成片试听，避免只因“欢快/好听”选择与产品气质不符的音乐。
-- 音量按素材实测给。模板中 0.34 的 BGM、0.2–0.6 的 SFX 只是历史参考，
-  `volume` 是乘法系数，不是目标响度。多轨叠加后检查削波和人声/SFX 是否被掩盖。
-- 用 `interpolate` 做首尾淡入淡出；有配音时在说话段压低音乐。
-- BGM `<Audio>` 单独受 `bgm` inputProp（默认 true）控制；配 BGM 的片子从同一
-  时间线交付带 BGM / 无 BGM（保留 SFX）两版。跨平台无 BGM 渲染使用
-  `--props=props-nobgm.json`，文件内容 `{"bgm":false}`。
+- The music energy should match the film's structure. For a product promo, first try an electronic bed with clear drum hits; the user's tone requirements take priority.
+  Lay candidate tracks under the film and audition them, and avoid picking music that clashes with the product's temperament just because it is "upbeat / pleasant".
+- Set the volume from measurement of the material. The template's 0.34 for BGM and 0.2–0.6 for SFX are only historical references;
+  `volume` is a multiplicative coefficient, not a target loudness. After layering many tracks, check for clipping and whether voice / SFX are being masked.
+- Use `interpolate` for fade-in / fade-out at the head and tail; when there is voiceover, duck the music during speech.
+- The BGM `<Audio>` is controlled separately by the `bgm` inputProp (default true); a film with BGM delivers from the same
+  timeline a with-BGM and a without-BGM (SFX kept) version. The cross-platform without-BGM render uses
+  `--props=props-nobgm.json`, with the file content `{"bgm":false}`.
 
-## 3. 音色与选材
+## 3. Timbre and sourcing
 
-### 3.1 从画面组织搜索词
+### 3.1 Build the search terms from the picture
 
-完整选材规则和 CLI 在 [sfx-sourcing.md](sfx-sourcing.md)。先明确声源、质感、
-攻击长度和尾音，再查 Freesound；不要只用 `click` 或 `impact` 这类宽泛词。
+The complete sourcing rules and the CLI are in [sfx-sourcing.md](sfx-sourcing.md). First state the sound source, texture,
+attack length and tail, then search Freesound; do not use only broad words like `click` or `impact`.
 
-| 画面 | 查询示例 | 筛选重点 |
+| Picture | Example query | Screening focus |
 |---|---|---|
-| 卡片飞入 / 运镜 | `short soft whoosh` | 攻击峰位置、无过长拖尾 |
-| 纸卡滑入 / 翻页 | `dry paper slide` / `single page turn` | 真实纸声、单次动作 |
-| 开关 / 轻点 | `mechanical switch click` | 短促物理质感，避免提示音 |
-| 字标落地 | `short cinematic impact` | 重量感、低频不盖住 BGM |
-| 打字 | `computer keyboard typing` | 节奏密度、段落长度、底噪 |
-| 组装与余韵 | `cinematic riser` / `subtle shimmer` | 渐强能否抵达落点、尾音是否自然 |
+| Card flying in / camera move | `short soft whoosh` | Position of the attack peak, no overly long tail |
+| Paper card sliding in / page flip | `dry paper slide` / `single page turn` | Real paper sound, a single action |
+| Switch / light tap | `mechanical switch click` | Short, physical texture, avoid beeps |
+| Wordmark landing | `short cinematic impact` | A sense of weight, low frequencies that do not cover the BGM |
+| Typing | `computer keyboard typing` | Rhythm density, segment length, noise floor |
+| Assembly and afterglow | `cinematic riser` / `subtle shimmer` | Whether the build reaches the landing point, whether the tail is natural |
 
-### 3.2 连发候选先检查重复
+### 3.2 Check rapid-fire candidates for duplicates first
 
-两个名称或两个 Freesound ID 可能对应相同声音。用清单的 SHA-256 发现相同文件，
-再试听确认音色差异；不同编码的同一录音可能哈希不同。不能把同一声音的改名副本
-当成双样本交替。不要下载整库，只取当前动作需要的候选。
+Two names or two Freesound IDs may correspond to the same sound. Use the manifest's SHA-256 to find identical files,
+then audition to confirm the timbre difference; the same recording in different encodings may have different hashes. A renamed copy of the same sound must not
+be treated as two samples to alternate. Do not download the whole library, only the candidates the current action needs.
 
-### 3.3 UI 动作仍要逐个判断音色
+### 3.3 Judge the timbre of UI actions one by one
 
-S1 禁的是游戏式合成提示音质感，不是点击动作。真实开关、快门、玻璃、纸张拟音可用；
-`confirmation tone`、`bleep`、`notification` 往往是合成反馈，不能因为搜索词匹配
-就入选。片子刻意表现“系统提示”时可以使用，在设计记录中说明叙事理由。
+What S1 bans is the game-like synthesized beep texture, not click actions. Real switch, shutter, glass and paper Foley can be used;
+`confirmation tone`, `bleep` and `notification` are often synthetic feedback, and must not be selected just because the search terms
+match. When the film deliberately expresses a "system notification" they can be used, with the narrative reason explained in the design record.
 
-录音描述有明确声源与设备是有用线索；`made with my mouth`、`built-in mic`
-可能不适合干净的产品片。设备名字不能保证质量，仍需结合片中试听。
+A recording description that clearly states the sound source and equipment is a useful clue; `made with my mouth` and `built-in mic`
+may not suit a clean product film. A piece of equipment's name does not guarantee quality, so still judge by auditioning in the film.
 
-## 4. 对齐技巧
+## 4. Alignment techniques
 
-### 4.1 钉帧、时长和音量
+### 4.1 Frame pinning, duration and volume
 
-- 中央注册表保持 `{ from, src, volume }[]`，可扩展 `durationInFrames`；
-  每条注释对应动作，渲染层用 `<Sequence>` 挂载。工作台从同一张表派生轨道。
-- 以下载文件的 `analysis` 为准，不能把网页列出的原文件时长/采样率当成预览文件实测。
-  `get` 自动分析；处理或换文件后再运行 `analyze`，更新清单和哈希。
-- 动作声显式设置播放窗口，特别是 >5s 的键盘、环境与机械长样本。
-  Sequence 裁剪贴动作时长；底噪铺满对应段落；impact 的自然混响可越过落点，避免硬截。
-- 峰值低于 -12dB 的轻音素材先考虑换更干净的候选，或预处理后重新分析。
-  必要时可用 >1 增益，但预览与渲染的行为可能不同，以成片实测防削波。
-- 工具给出 10ms 窗口的 RMS 能量峰、sample peak 和整体 RMS，**不是 LUFS 或 true peak**。
-  多次敲击或渐强素材需人工选择语义落点，不能机械地把全文件最大峰当作每个动作的落点。
+- Keep the central registry as `{ from, src, volume }[]`, extensible with `durationInFrames`;
+  each entry annotates its action, and the render layer mounts with `<Sequence>`. The workbench derives its tracks from the same table.
+- Go by the `analysis` of the downloaded file; the original file's duration / sample rate listed on the web page must not be taken as measurements of the preview file.
+  `get` analyzes automatically; after processing or swapping a file run `analyze` again and update the manifest and hash.
+- Set an explicit playback window for action sounds, especially keyboard, ambient and mechanical long samples >5s.
+  Trim the Sequence to the action duration; lay the noise floor across its section; the natural reverb of an impact may run past the landing point, so avoid a hard cut.
+- For quiet material with a peak below -12dB, first consider switching to a cleaner candidate, or pre-process it and re-analyze.
+  A gain >1 can be used when necessary, but the preview and the render may behave differently, so guard against clipping with a measurement of the finished film.
+- The tool gives a 10ms-window RMS energy peak, sample peak and overall RMS, **not LUFS or true peak**.
+  Material with repeated hits or a crescendo needs a human to choose the semantic landing point, and the file's global maximum peak must not be mechanically taken as the landing point of every action.
 
-### 4.2 连发防机枪感
+### 4.2 Avoid a machine-gun feel in rapid-fire hits
 
-双样本交替、音量阶梯递减（如 0.40→0.25）、间隔跟随动画加速。
-密到无法逐个听清时收成 swoosh 或淡出，不让多个长尾叠成噪声。
+Alternate two samples, step the volume down (for example 0.40→0.25), and let the spacing follow the animation's acceleration.
+When they are too dense to hear one by one, merge them into a swoosh or fade them out, so that several long tails do not stack into noise.
 
-### 4.3 riser→impact→sparkle：镜头收束句式
+### 4.3 riser→impact→sparkle: the shot-closing phrase
 
-组装铺垫起 riser，主体落地钉 impact，余韵配 sparkle。按镜头实际落点确定
-三者间隔，从 Freesound 选匹配的三个声源；不沿用模板文件名或绝对帧号。
-是否使用该句式服从分镜，不强行给所有结尾套同一种声音。
+Start a riser at the assembly build-up, pin an impact at the hero's landing, and give the afterglow a sparkle. Determine the spacing between the
+three from the shot's actual landing point, and choose three matching sound sources from Freesound; do not reuse the template's file names or absolute frame numbers.
+Whether to use this phrase follows the storyboard, and the same sound is not forced onto every ending.
 
-### 4.4 画面返工后的复核
+### 4.4 Rechecking after picture rework
 
-镜头时长、顺序或动作峰值变了，复核对应声音窗口和其后所有钉点；
-只调整画面而不检查声音会导致错位。选材可以提前，精确钉帧在时间线锁定后做。
+When a shot's duration, order or action peak changes, recheck the corresponding sound window and all pin points after it;
+adjusting only the picture without checking the sound causes misalignment. Sourcing can be done early, while exact frame pinning is done after the timeline is locked.
 
-### 4.5 相对 shot 起点钉帧
+### 4.5 Pin frames relative to the shot start
 
-写 `SHOTS.<shot>.from + offset`，卡点片写 `beatF(n)`；新项目不写裸绝对帧号。
-镜头起点变化时 SFX 自动跟随，但镜头内部动作变化后仍需复核。
+Write `SHOTS.<shot>.from + offset`, and for beat-synced films write `beatF(n)`; a new project must not write bare absolute frame numbers.
+When a shot's start changes the SFX follow automatically, but when an action inside the shot changes they still need rechecking.
 
-### 4.6 音画对齐补两项偏移（硬规则）
+### 4.6 Compensate two offsets for audio-video alignment (a hard rule)
 
-设计意图是"音源峰值落在目标拍帧上"，从意图到成片隔着两项偏移，都
-不补时会叠加——本仓库实测最重一击晚了 0.27s，明显读作音画不同步；
-卡点片里差 2–3 帧就足以让观众听不出"这一下是跟着鼓的"，合理的卡点
-动效被读作无端抖动（S5 判例）。统一公式（浮点计算，最后一步取整）：
+The design intent is "the source peak lands on the target beat frame", and between the intent and the finished film there are two offsets, which
+add up if neither is compensated. In this repo the worst hit was measured 0.27s late, clearly read as out of sync; in a beat-synced film
+a 2–3 frame difference is enough to make the audience unable to hear that "this hit follows the drum", and a reasonable beat-locked
+motion is read as pointless shake (the S5 precedent). The unified formula (computed in floating point, rounded in the last step):
 
 ```
-Sequence.from = 目标峰值帧 − 音源峰值滞后帧 − 输出音轨偏移帧
+Sequence.from = target peak frame − source peak lag in frames − output audio track offset in frames
 ```
 
-**偏移一：最终输出音轨偏移（逐渲染管线实测）。**
-渲出成片的整条音轨相对视频有一个固定滞后。根因在**输出编码/封装
-链路**，不是 `<Audio>` 或 `Sequence.from` 的行为：AAC 编码器有
-encoder priming（头部垫入的预热样本），48kHz 下典型值 2048 samples
-= 1.28f@30fps。本仓库 AiflPromo 实测 click 滞后 2032 samples、
-impact 2066 samples（≈1.27–1.29f），与 priming 指纹吻合；且渲染品
-（aifl-ref.mp4）音轨的 edit list（elst media time=0）未声明裁剪这段
-垫头，解码后就体现为真实偏移。Remotion 官方跟踪同族问题：
-remotion-dev/remotion#7099。
+**Offset 1: the final output audio track offset (measured per render pipeline).**
+The whole audio track of a rendered film has a fixed lag relative to the video. The root cause is in the **output encoding / muxing
+chain**, not in the behavior of `<Audio>` or `Sequence.from`: the AAC encoder has
+encoder priming (warm-up samples padded at the head), with a typical value of 2048 samples at 48kHz
+= 1.28f@30fps. In this repo's AiflPromo, the click lag was measured at 2032 samples and the
+impact at 2066 samples (≈1.27–1.29f), matching the priming fingerprint; and the rendered output
+(aifl-ref.mp4) has an audio-track edit list (elst media time=0) that does not declare trimming of this
+head padding, so after decoding it shows up as a real offset. Remotion's official tracker has a related issue:
+remotion-dev/remotion#7099.
 
-- **按管线记录，不按"片"**：偏移由 Remotion 版本 + 音频 codec +
-  sample rate + 容器四要素决定，实测值随四要素一起记档；四要素不变
-  可复用，换任何一样必须重测。priming 量级依编码器而异（ffmpeg 内置
-  aac ≈1024、fdk-aac 2048、Apple ≈2112 samples），不能预设常数。
-- promo-ink 时代实测过 **4f**（≈133ms/6400 samples），量级远超
-  priming 所能解释、根因未验证——仅作为"旧常数不可跨管线搬运"的
-  警示数据保留，不作机制陈述。
+- **Record it per pipeline, not per "film"**: the offset is determined by the four elements Remotion version + audio codec +
+  sample rate + container, and the measured value is archived together with the four elements; if the four elements do not change it can be reused, and changing
+  any of them requires re-measuring. The priming size varies by encoder (ffmpeg's built-in
+  aac ≈1024, fdk-aac 2048, Apple ≈2112 samples), so no constant can be assumed in advance.
+- In the promo-ink era **4f** was measured (≈133ms / 6400 samples), far beyond what
+  priming can explain and with the root cause unverified; it is kept only as warning data that "an old constant cannot be carried across pipelines",
+  and not as a mechanism statement.
 
-实测方法（渲后做，同管线量准一次通用）：
+Measurement method (done after rendering; measuring once is enough for the same pipeline):
 
 ```bash
 ffmpeg -i out/promo.mp4 -vn -acodec pcm_s16le /tmp/render-audio.wav
 ```
 
-拿 2–3 个尖锐 SFX 的**原文件**对渲出音轨做归一化交叉相关（numpy
-`np.correlate` 即可），峰值位置减去设计帧号就是偏移量；多个探针
-残差一致才算量准，只测一个点可能撞上音源自身的峰值滞后。
+Take the **original files** of 2–3 sharp SFX and compute a normalized cross-correlation against the rendered audio track (numpy
+`np.correlate` is enough); the peak position minus the designed frame number is the offset. It counts as measured only when the residuals of several probes
+agree; measuring a single point may run into the source's own peak lag.
 
-**偏移二：音源自身的峰值滞后（逐文件量）。**
-很多素材的能量峰不在文件头（渐强攻击、前置气口），按文件头对齐等于
-晚到。实测例：brush-write 2f、paper-slide 10f、ink-char 深达 24f。
-峰值位置用音频能量包络定位，新音效入库时随 max_volume 一并记录
-（见 4.1；与 music-beat-sync §4 "素材按内部峰值对齐，不按文件头
-对齐"同一条原则）。
+**Offset 2: the source's own peak lag (measured per file).**
+For many materials the energy peak is not at the head of the file (a crescendo attack, a leading breath), and aligning by the file head means
+arriving late. Measured examples: brush-write 2f, paper-slide 10f, ink-char as deep as 24f.
+Locate the peak position with the audio energy envelope, and record it together with max_volume when a new sound enters the library
+(see 4.1; it is the same principle as music-beat-sync §4, "align material by its internal peak, not by the file head").
 
-渲染层实现——SFX 表保持 §4.1 的 `{ from, src, volume }` schema 不变，
-三项拆分发生在 `from` 的计算表达式里（审计链完整，绝不逐条手改帧号）：
+Render-layer implementation: the SFX table keeps the `{ from, src, volume }` schema of §4.1 unchanged,
+and the split into the three terms happens in the expression that computes `from` (so the audit trail stays complete, and never hand-edit frame numbers one by one):
 
 ```tsx
-// 本管线实测：Remotion 4.x + AAC 48kHz mp4，2026-08-23，click/impact 双探针交叉相关
+// Measured on this pipeline: Remotion 4.x + AAC 48kHz mp4, 2026-08-23, click/impact dual-probe cross-correlation
 const OUTPUT_AUDIO_OFFSET_F = 1.28;
-const PEAK_F: Record<string, number> = { 'impact-deep-whoosh.mp3': 2 /* 逐文件实测 */ };
+const PEAK_F: Record<string, number> = { 'impact-deep-whoosh.mp3': 2 /* measured per file */ };
 const sfxFrom = (targetPeakF: number, src: string) =>
   Math.max(0, Math.round(targetPeakF - (PEAK_F[src] ?? 0) - OUTPUT_AUDIO_OFFSET_F));
-// 表内写法：{ from: sfxFrom(SHOTS.outro.from + 35, 'impact-deep-whoosh.mp3'), src: …, volume: 0.55 }
+// In the table: { from: sfxFrom(SHOTS.outro.from + 35, 'impact-deep-whoosh.mp3'), src: …, volume: 0.55 }
 ```
 
-两个边界注意：
-- **durationInFrames 不加偏移**：窗口整体前移后起止点在听感上一起
-  归位；给截断型音效（显式 durationInFrames 裁长样本的）加长窗口，
-  会多播出本该裁掉的内容。
-- `Math.max(0, …)` 兜底意味着片头约 2f 内的钉点无法完成全部补偿，
-  残差记进验收表；片头重音尽量不要设计在前 2 帧。
+Two boundary notes:
+- **Do not add the offset to durationInFrames**: once the window moves forward as a whole, the start and end points
+  both come back into place by ear; lengthening the window of a truncated-type sound effect (one that trims a long sample with an explicit durationInFrames)
+  would play extra content that was meant to be cut off.
+- The `Math.max(0, …)` guard means pin points within about the first 2f of the film cannot be fully compensated,
+  so record the residual in the acceptance table; avoid designing a head accent in the first 2 frames.
 
-BGM 侧同理但记账位置不同：源音乐网格常量 `SOURCE_BEAT0` 保持分析
-真值不动，输出偏移单独设常量参与 `beatT` 换算，见 music-beat-sync
-§5b——两处共用同一套交叉相关实测法。
+The BGM side is the same but the bookkeeping is in a different place: the source music grid constant `SOURCE_BEAT0` stays at the analyzed
+true value, and the output offset is set as a separate constant that takes part in the `beatT` conversion, see music-beat-sync
+§5b. Both share the same cross-correlation measurement method.
 
-验收：补偿后重渲，对 2–3 个探针重跑交叉相关，残差 ≤0.5f 为合格。
+Acceptance: re-render after compensation and rerun the cross-correlation on 2–3 probes; a residual ≤0.5f counts as passing.
