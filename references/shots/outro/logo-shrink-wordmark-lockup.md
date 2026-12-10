@@ -1,38 +1,38 @@
 ---
 name: logo-shrink-wordmark-lockup
-一句话: 霓虹切口大环快速收束成中央实心小白 O、过冲刹车时换成 video-shotcraft 标志，图标左移让位，字标字母逐个滑入完成 lockup，强调色标语收尾
-适用: 片尾品牌定妆：从满屏图形能量收束到"图标+字标+标语"的标准 lockup
-时长: 约 4.4s（132f@30fps；收束 0.1–1.2s · 让位 1.5–2.1s · 字母 2–2.7s · 标语 3.2–3.7s）
-能量: 中（收束段有冲击力，整体是沉稳的落定节奏）
+一句话: A big neon notched ring quickly contracts into a small solid white O at the center, and at the overshoot brake it swaps to the video-shotcraft mark; the icon shifts left to make room, the wordmark letters slide in one by one to complete the lockup, and an accent-color tagline closes
+适用: Brand finishing at the film's end: contracting from full-screen graphic energy into the standard "icon + wordmark + tagline" lockup
+时长: About 4.4s (132f@30fps; contraction 0.1–1.2s · make room 1.5–2.1s · letters 2–2.7s · tagline 3.2–3.7s)
+能量: Medium (the contraction segment has impact, and the whole is a steady settling rhythm)
 ---
 
-## 意图
-片尾的"盖章"动作：满屏的霓虹大环携能量坍缩成一枚小图标，愈合缺口、转为纯白（从演出态到标准态），然后按品牌 lockup 的规范一步步落位——图标让位、字标进场、标语押尾。观众看到的是品牌从动态里"站定"。
+## Intent
+The "stamp" action of the ending: the full-screen neon big ring collapses with its energy into a small icon, heals its notch and turns pure white (from performance state to standard state), and then settles into place step by step per the brand lockup spec — the icon makes room, the wordmark enters, the tagline seals the end. What the viewer sees is the brand "standing still" out of the motion.
 
-## 动效核心
-- 收束主曲线：scale 5.4→1（t=0.02–0.28，inOutCubic），t=0.26–0.37 叠 `sin(π)*0.06` 的过冲刹车——到位瞬间胀 6% 再回落，"急停带惯性"
-- 缺口愈合与变色和收束同轨（t=0.10–0.28）：霓虹辉光层淡出、描边从 #dfe9ff 过半切 #fff、实心白 O 淡入——三层交叉在缩小过程中完成，落位时已是干净白标
-- t=0.24–0.32 白 O 交叉换成 video-shotcraft「镜刻」标志（反白版，与刹车、冲击波同拍；换标时已缩到最终尺寸）；环在内层旋转，标志所在的外层只缩放不旋转——斜切角度始终不变
-- t=0.34–0.47 图标整体左移让位（inOutCubic，−90.5px = 整组 lockup 宽的一半减半个图标），为字标腾出中轴右侧
-- 字标 `video-shotcraft`（15 字符，22px / 700，全小写）按 `0.46 + i*(0.24/15)` stagger 滑入：opacity 0→1 + translateX 8px→0，各 0.10 时长 outCubic
-- 标语是品牌短句 `FRAME MOTION. CRAFT THE SHOT.`（强调色 `ACCENT`，12.5px 宽字距）t=0.72–0.84 整行淡入，不逐字——层级低于字标一档
+## Motion core
+- The main contraction curve: scale 5.4→1 (t=0.02–0.28, inOutCubic), with a `sin(π)*0.06` overshoot brake overlaid at t=0.26–0.37 — at the instant of arrival it swells 6% and settles back, an "emergency stop with inertia"
+- The notch healing and color change run on the same track as the contraction (t=0.10–0.28): the neon glow layer fades out, the stroke switches halfway from #dfe9ff to #fff, and the solid white O fades in — the three layers cross over during the shrink, so on landing it is already a clean white mark
+- At t=0.24–0.32 the white O cross-swaps to the video-shotcraft "Jingke" mark (reversed-white version, on the same beat as the brake and the shock wave; by the time of the swap it has shrunk to its final size); the ring rotates on the inner layer, while the outer layer holding the mark only scales and does not rotate — the bevel angle never changes
+- At t=0.34–0.47 the icon as a whole shifts left to make room (inOutCubic, −90.5px = half the whole lockup's width minus half an icon), clearing the right of the center axis for the wordmark
+- The wordmark `video-shotcraft` (15 characters, 22px / 700, all lowercase) slides in with a `0.46 + i*(0.24/15)` stagger: opacity 0→1 + translateX 8px→0, each over 0.10 with outCubic
+- The tagline is the brand short phrase `FRAME MOTION. CRAFT THE SHOT.` (accent color `ACCENT`, 12.5px wide letter-spacing) fading in as a whole line at t=0.72–0.84, not letter by letter — one level lower in hierarchy than the wordmark
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 收束幅度 | scale 5.4→1 | 起始倍率决定"从多满收到多小"；<3 冲击力不足，>7 初始态糊出画 |
-| 刹车过冲 | +6%，sin 包络 0.26–0.37 | 砍掉读作硬冻结；>10% 变果冻 |
-| 愈合窗口 | 0.10–0.28（与收束同步） | 愈合必须在落位前完成——落位后还在变色读作"没准备好" |
-| 左移让位 | −90.5px（由 `WORD_W`/`GAP`/`ICON` 推出），0.34–0.47 | 与字母首入（0.46）几乎无缝衔接，拉开间隔会有"空等"感 |
-| 字母 stagger | `(0.7-0.46)/n`（15 字符 = 0.016/字），各 0.10 时长 | 5 字母的短词可放宽到 0.035/字；字多时按 `(0.7-0.46)/n` 反算间隔保证 0.7 前全部起跑 |
-| 标语入场 | 0.72–0.84 整行淡入 | 有意不逐字：标语是注脚不是主角；`ACCENT` 常量换项目色 |
+| Contraction amplitude | scale 5.4→1 | The starting multiple decides "how full to how small"; <3 lacks impact, >7 and the initial state blurs out of frame |
+| Brake overshoot | +6%, sin envelope 0.26–0.37 | Cutting it reads as a hard freeze; >10% turns jelly |
+| Healing window | 0.10–0.28 (in sync with the contraction) | The healing must complete before landing — still changing color after landing reads as "not ready" |
+| Left shift to make room | −90.5px (derived from `WORD_W`/`GAP`/`ICON`), 0.34–0.47 | It joins almost seamlessly with the first letter's entry (0.46); a gap gives a "dead wait" feel |
+| Letter stagger | `(0.7-0.46)/n` (15 characters = 0.016 per character), each 0.10 long | A 5-letter short word can be relaxed to 0.035 per character; with many letters back-compute the interval by `(0.7-0.46)/n` so all start running before 0.7 |
+| Tagline entry | 0.72–0.84 fades in as a whole line | Deliberately not letter by letter: the tagline is a footnote and not the lead; swap the `ACCENT` constant for the project color |
 
-## 已知坑
-- `WORDMARK` = `BRAND.name`，标语 = `PITCH.en.motto`；换品牌词时字母 stagger 节奏依赖字数（已按字数自动反算），标语字符数变化时同步调字距，否则宽字距排版会溢出或过疏
-- 图标是"演出态→标准态"两层结构：SVG 双弧切口环（辉光/彩色）愈合成白 O，刹车时再交叉换成 video-shotcraft 标志（纯净态，不加辉光）；换别的 logo 时同样别让 logo 跟着环一起旋转
-- 左移量与字标宽度耦合：`WORD_W` 是字标行实测宽（换字体/字号要重新量），`SHIFT` 与字母行左缘 `ROW_LEFT` 都由它推出，让 lockup 整体在画面居中
-- 收尾后无循环回位设计，作 outro 最后一镜使用；需要循环时在 t=1 后接 1s 静帧
+## Known pitfalls
+- `WORDMARK` = `BRAND.name`, tagline = `PITCH.en.motto`; when changing the brand word, the letter stagger rhythm depends on the character count (already back-computed automatically), and when the tagline's character count changes adjust the letter-spacing in sync, otherwise the wide-tracked layout overflows or is too sparse
+- The icon is a two-layer "performance state → standard state" structure: an SVG double-arc notched ring (glow / color) heals into a white O, which at the brake is cross-swapped again for the video-shotcraft mark (clean state, no glow added); when swapping in another logo, likewise do not let the logo rotate with the ring
+- The left-shift amount is coupled to the wordmark width: `WORD_W` is the measured width of the wordmark row (re-measure when changing font / size), and `SHIFT` and the letter row's left edge `ROW_LEFT` are both derived from it so the lockup as a whole is centered in the frame
+- There is no loop-back design after the close, so use it as the last shot of the outro; when a loop is needed, add a 1s still frame after t=1
 
-## 参考实现
+## Reference implementation
 demos/outro/logo-shrink-wordmark-lockup/
-（LogoShrinkWordmarkLockup.tsx）
+(LogoShrinkWordmarkLockup.tsx)

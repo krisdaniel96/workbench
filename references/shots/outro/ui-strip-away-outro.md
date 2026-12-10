@@ -1,61 +1,61 @@
 ---
 name: ui-strip-away-outro
-一句话: 减法式收尾——点击 Publish 后整个编辑器 UI 从外围到中心层层错峰蒸发，黑场上只剩那颗按钮滑到屏心放大，按钮再淡出交棒字标定版
-适用: "发布/完成"语义的 outro；想讲"一键之后一切复杂性消失"的产品收尾
-时长: ~4.8s（144f：光标就位 34f → 蒸发 ~40f → 按钮独占 → 字标接棒 → 字标 hold ≥1s）
-能量: 中（前段安静操作，中段持续退场，无瞬时冲击）
+一句话: A subtractive ending — after clicking Publish the whole editor UI evaporates in staggered layers from the periphery to the center, leaving only that button on a black screen, sliding to the screen center and enlarging; the button then fades out and hands off to the wordmark, which finalizes
+适用: An outro with "publish / done" semantics; a product ending that wants to say "after one click all the complexity disappears"
+时长: ~4.8s (144f: cursor settles 34f → evaporation ~40f → button alone → wordmark takes over → wordmark hold ≥1s)
+能量: Medium (quiet operation in the first part, continuous exit in the middle, no instantaneous impact)
 ---
 
-## 意图
-库内收尾全是"加法"：outro-group-photo-launch 元素飞来合影，logo
-sting 是定住再彩蛋。本卡是唯一的"减法"路线——点击引爆全 UI 退场，
-黑场只留语义焦点（那颗被点的按钮），把"发布 = 复杂性归零"翻译成
-动效叙事。命门有二：**蒸发要有秩序**——从外围到中心每 4f 一层、
-每层带方向性位移（各自往画外散），乱序或同帧齐灭读作断电故障；
-**按钮是唯一幸存者且必须迁移**——蒸发期间从工具条角落滑到屏心
-放大 1.5 倍、白晕随黑场增强，完成从"UI 控件"到"仪式主角"的升格，
-最后淡出把黑场交给字标。
+## Intent
+All endings in the library are "additive": outro-group-photo-launch has elements flying in for a group photo, and the logo
+sting holds still and then adds an easter egg. This card is the only "subtractive" route — a click detonates the exit of the whole UI,
+and the black screen keeps only the semantic focus (the button that was clicked), translating "publish = complexity reset to zero" into
+a motion narrative. There are two lifelines: **the evaporation must have order** — one layer every 4f from the periphery to the center,
+each layer carrying a directional displacement (each drifting out of frame its own way); out of order or all vanishing on the same frame reads as a power-cut glitch;
+**the button is the sole survivor and must migrate** — during the evaporation it slides from the toolbar corner to the screen center and
+enlarges 1.5×, with a white halo growing as the black screen deepens, completing the promotion from "UI control" to "ritual lead",
+and finally fades out to hand the black screen over to the wordmark.
 
-## 动效核心
-- 6 个蒸发层：侧栏→属性面板→画布卡→工具条两端→画布底→工具条中段，
-  点击后 +4f 起每 4f 一层；每层 STRIP_DUR 14f，Easing.in(quad)
-  离场加速，fade + 方向性位移 + 0→7px 蒸发模糊（侧栏 −140,0 / 面板 −90,20 /
-  工具条两端 ∓80,−60 / 画布底 0,40 / 工具条中段 0,−50）
-- 画布内 4 张卡再各错峰 3f，位移左右交替（±70px）——大块整体消失
-  会读作图层被删，碎开走才是"蒸发"
-- 背景压黑：随画布底层蒸发（+20f 起 20f）灰底 → #111110
-- 按钮：点击 spring(damping 12, stiffness 220) 压缩脉冲；蒸发期
-  位置/尺寸插值滑向屏心（18f，inOut cubic），scale ×1.5，白晕
-  30→70px 随黑场增强；+52f 起 12f 淡出
-- 字标接棒：+62f spring(damping 14, stiffness 90) 淡入 +
-  86%→100% 缩放，黑场定版
-- 光标点击后 10f 内淡出——主角换人，光标必须退场
+## Motion core
+- 6 evaporating layers: sidebar → properties panel → canvas cards → toolbar ends → canvas base → toolbar middle,
+  starting at +4f after the click, one layer every 4f; each layer STRIP_DUR 14f, Easing.in(quad)
+  accelerating off, fade + directional displacement + a 0→7px evaporation blur (sidebar −140,0 / panel −90,20 /
+  toolbar ends ∓80,−60 / canvas base 0,40 / toolbar middle 0,−50)
+- The 4 cards inside the canvas are each staggered a further 3f, with displacement alternating left and right (±70px) — a large block
+  vanishing as a whole reads as a layer being deleted, and only breaking apart and moving off is "evaporation"
+- Background darkening: along with the canvas base layer's evaporation (from +20f over 20f) the gray ground → #111110
+- Button: the click gives a spring(damping 12, stiffness 220) compression pulse; during the evaporation
+  position / size interpolates sliding to the screen center (18f, inOut cubic), scale ×1.5, and the white halo
+  30→70px grows as the black screen deepens; from +52f a 12f fade-out
+- Wordmark takes over: at +62f spring(damping 14, stiffness 90) fade-in +
+  86%→100% scaling, finalizing on the black screen
+- The cursor fades out within 10f after the click — the lead has changed, and the cursor must exit
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 层间错峰 | 4f × 6 层 | 同帧齐灭读作断电；>8f 拖成慢拆迁，仪式感散 |
-| 单层时长 | 14f，ease-in 加速 | ease-out 离场读作"飘走"不读作"蒸发"；>20f 黏 |
-| 蒸发顺序 | 外围 → 中心，按钮所在层最后 | 中心先空读作故障；按钮层先走全卡崩塌 |
-| 位移幅度 | 50–140px，方向各自向画外 | 无位移纯 fade 读作调透明度；同方向读作整屏平移 |
-| 按钮迁移 | 18f 滑到屏心 + scale ×1.5 + 晕光增强 | 不迁移则黑场上一颗角落小钮，读作漏删；先迁后灭顺序不可反 |
-| 字标接棒 | 按钮淡出后 ~10f 进，spring 定版 | 与按钮同屏抢戏；黑场空窗 >20f 像放完了 |
+| Stagger between layers | 4f × 6 layers | All vanishing on the same frame reads as a power cut; >8f drags into a slow demolition and the ritual feel scatters |
+| Single-layer duration | 14f, ease-in accelerating | An ease-out exit reads as "floating away" and not "evaporating"; >20f is sticky |
+| Evaporation order | periphery → center, the layer holding the button last | Emptying the center first reads as a glitch; the button's layer leaving first collapses the whole card |
+| Displacement amplitude | 50–140px, each direction toward off-screen | Pure fade without displacement reads as adjusting opacity; the same direction reads as a whole-screen pan |
+| Button migration | 18f slide to screen center + scale ×1.5 + halo growth | Without migration it is a small corner button on a black screen, reading as an omission; the order of migrate-then-vanish must not be reversed |
+| Wordmark takes over | enters ~10f after the button fades out, spring finalizes | Sharing the screen with the button steals the scene; a black empty window >20f feels like the film is over |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 outro-group-photo-launch 分工：全家福是"加法"峰值终镜（多功能
-  产品全员谢幕），本卡是"减法"收尾（单一动作语义、越走越静）——按
-  产品气质二选一，不可同片双收尾
-- 蒸发的每层必须是**语义完整的 UI 区块**（侧栏/面板/工具条），按
-  像素区域切层会在错峰时露出结构不合理的残缺态
-- 按钮迁移全程 zIndex 压最顶——任何蒸发层从按钮前面飘过都是穿帮
-- 触发动作必须是"终结性"语义（Publish/Ship/Done）；拿 Save 或普通
-  确认触发全 UI 蒸发，语义配不上排场
-- 实战按钮用品牌高亮色（原片是 Framer 蓝），demo 用强调色靛蓝占位
-  ——黑场上按钮与晕光的对比是主角光环，颜色弱则升格失败
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- Division of labor with outro-group-photo-launch: the family portrait is an "additive" peak final shot (a multi-feature
+  product's full-cast curtain call), while this card is a "subtractive" ending (a single action's semantics, getting quieter as it goes) — choose one by
+  product temperament, and do not use both endings in one film
+- Every evaporating layer must be a **semantically complete UI block** (sidebar / panel / toolbar); cutting layers
+  by pixel region reveals structurally unreasonable broken states when staggered
+- The button's zIndex stays on top throughout its migration — any evaporating layer floating in front of the button gives itself away
+- The trigger action must have "terminal" semantics (Publish / Ship / Done); triggering the whole-UI evaporation with Save or an ordinary
+  confirm makes the semantics unequal to the spectacle
+- In real use the button uses the brand highlight color (the original film is Framer blue), and the demo uses an accent indigo as a placeholder
+  — the contrast of the button and halo on the black screen is the lead's halo, and a weak color fails the promotion
 
-## 参考实现
+## Reference implementation
 demos/outro/ui-strip-away-outro/
-（UiStripAwayOutro.tsx）
-原片出处：framer-ai 33–36.5s
+(UiStripAwayOutro.tsx)
+Source in the original film: framer-ai 33–36.5s

@@ -1,39 +1,39 @@
 ---
 name: outro-group-photo-launch
-一句话: 全片元素从四面八方飞来围住字标合影，crane 落机位+舞台光+金尘做成发布会收场
-适用: outro/品牌收尾；多功能产品的"全家福"式终镜
-时长: 约 4.8s（145f）
-能量: 峰值（全片最高点）
+一句话: Elements from the whole film fly in from all sides to surround the wordmark for a group photo, with a crane drop to camera position + stage light + gold dust making a launch-event close
+适用: Outro / brand finish; a "family portrait" final shot for a multi-feature product
+时长: About 4.8s (145f)
+能量: Peak (the highest point of the whole film)
 ---
 
-## 意图
-把看过的每个功能各抽一个代表元素叫回来合影，字标压轴登场——观众离场前最后记住的是"这些东西属于同一个产品"。规格必须是发布会级：能量推到全片最高。
+## Intent
+Pick one representative element from each feature seen and call them back for a group photo, with the wordmark making its grand entrance last — what the viewer remembers last before leaving is "these things belong to the same product". The spec must be launch-event grade: the energy pushed to the highest of the whole film.
 
-## 动效核心
-- 9 个页面元素（nav/卡片/内容条/搜索框/统计条/文档头）从四方带旋转飞入，飞行段按速度做方向性运动模糊，落地压实（接触影收紧 + 1.5% 轻压，不逐个发光，Q4）
-- 字标（demo：video-shotcraft 标志 + 字标，眉题是品牌短句）letterpress 逐字登场，全员"退后排"让主角；rule 长出、延长线射出
-- crane 运镜：合影层整体 rotateX 4°→0 + scale 落下，之后缓推
-- 发布会氛围三件套：开场光带扫过、字标背后舞台光、金尘上飘
-- 背景页面 blur 化作景深
+## Motion core
+- 9 page elements (nav / cards / content strips / search box / stat bar / doc header) fly in from four sides with rotation; the flight segment gets directional motion blur by speed, and they land pressed down (contact shadow tightens + a 1.5% light press, no per-element glow, Q4)
+- The wordmark (demo: the video-shotcraft mark + wordmark, with the brand short phrase as the eyebrow) enters in letterpress letter by letter, everyone else "steps back to the back row" to make way for the lead; a rule grows and extension lines shoot out
+- Crane camera move: the group-photo layer as a whole rotateX 4°→0 + a scale drop, followed by a slow push
+- A launch-event atmosphere trio: a light band sweeps across at the open, stage light behind the wordmark, gold dust floating up
+- The background pages blur into depth of field
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 元素飞入 | 9 元素 cue 从 4 起每 3f 一个，各飞 12f；起点偏移 ±360–500px；渲染顺序=cue 顺序，后到者叠上 | 每个已展示过的功能都要有代表元素（Q8 自检项），缺谁观众都会察觉 |
-| 飞入缓动 | bezier(0.34,1.4,0.44,1) | 代码注释点名教训：旧 bezier(0.25,0.9,0.3,1) "never crossed 1" 没有真过冲——落地要弹 y1 必须 >1 |
-| 飞行姿态 | 飞行中 rot×2→settled rot（±5° 内）、scale ×1.12→1；按屏幕速度的方向性运动模糊（0.3×px/帧，封顶 22）；落地 cue+9→16f 接触影收紧 + 1.5% 轻压 | 落定角度收进 ±5° 内——合影要整齐但不刻板 |
-| 退后排 | 字标登场时 42–50f 全员 opacity −12%、saturate −8% | 主角登场配角必须让位，不让位字标压不住 9 个元素 |
-| crane 运镜 | `perspective(1400px) rotateX(4°→0) scale(1.06→1)` 前 40f 落下，之后缓推 +0.035（36f 起 in-out 零速起步，接 crane 不突变） | crane 幅度就这么小（4°）已经够"落机位"读感，大了会晕（推测） |
-| 氛围三件套 | 光带 2–14f（600px 宽 overlay 峰值 opacity 0.12）；舞台光 42→50→58f 0→0.5→0.25；金尘 20 颗 2.4–4.2px 带暖光晕、opacity 0.35–0.7 微闪 + 6 颗前景失焦光斑、全参数 index 派生确定性 | 粒子/光效参数必须确定性派生（硬规则：渲染必须可复现）；金尘超过 30 颗开始像雪（推测） |
-| 字标 | demo 为 video-shotcraft 标志 + 全小写字标（品牌字体 118px）：标志 38f 先压，字母 delay=42+i·1.8、8f，同一套 letterpress；rule 58→70f 长出、两端 190px 延长线 8f 射出 6f 淡去；字距 62–66f 呼吸；背景页 24f 内 blur 0→14；落定后 sign-off hold 30f | 字标落定 hold 满 1 秒（R1 定案）；outro 不加解说 caption 保持干净（C1 例外项） |
+| Element fly-in | 9 elements cued from 4 at one every 3f, each flying 12f; start offsets ±360–500px; render order = cue order, later arrivals stacked on top | Every feature already shown needs a representative element (the Q8 self-check item), and the viewer notices whoever is missing |
+| Fly-in easing | bezier(0.34,1.4,0.44,1) | A lesson named in the code comments: the old bezier(0.25,0.9,0.3,1) "never crossed 1" and had no real overshoot — for the landing to bounce y1 must be >1 |
+| Flight attitude | during flight rot×2→settled rot (within ±5°), scale ×1.12→1; directional motion blur by on-screen speed (0.3×px/frame, capped at 22); on landing cue+9→16f the contact shadow tightens + a 1.5% light press | Pull the settled angle in to within ±5° — the group photo should be tidy but not stiff |
+| Step back | when the wordmark enters, at 42–50f everyone gets opacity −12%, saturate −8% | When the lead enters the supporting cast must give way; without that the wordmark cannot hold down 9 elements |
+| Crane move | `perspective(1400px) rotateX(4°→0) scale(1.06→1)` dropping over the first 40f, then a slow push +0.035 (from 36f an in-out zero-speed start, joining the crane without a jump) | The crane amplitude is just this small (4°) and already reads enough as "dropping to camera position"; bigger makes you dizzy (speculation) |
+| Atmosphere trio | light band 2–14f (600px wide overlay, peak opacity 0.12); stage light 42→50→58f 0→0.5→0.25; gold dust 20 particles of 2.4–4.2px with a warm halo, opacity 0.35–0.7 slightly twinkling + 6 out-of-focus foreground bokeh spots, all parameters deterministically derived from the index | Particle / light-effect parameters must be deterministically derived (a hard rule: renders must be reproducible); above 30 gold-dust particles it starts to look like snow (speculation) |
+| Wordmark | the demo uses the video-shotcraft mark + an all-lowercase wordmark (brand font 118px): the mark presses first at 38f, letters delay=42+i·1.8, 8f, the same letterpress; the rule grows over 58→70f, the 190px extension lines at both ends shoot out in 8f and fade in 6f; letter-spacing breathes 62–66f; the background page blurs 0→14 within 24f; after settling a sign-off hold of 30f | The wordmark's settled hold is a full 1 second (the R1 ruling); the outro adds no narration caption to stay clean (the C1 exception) |
 
-## 声音
-固定三拍句式：riser-cine 铺进组装（模板片钉在 f945）→ impact-deep-whoosh 钉字标 stamp（f980，vol 0.55 全片峰值）→ sparkle 点 rule（f1005）。这是模板片定稿后唯一从未改动的段落句式（S2；详见 sound-design 4.3）。
+## Sound
+A fixed three-beat phrase: riser-cine laid into the assembly (the template film pins it at f945) → impact-deep-whoosh pinning the wordmark stamp (f980, vol 0.55, the film's peak) → sparkle touching the rule (f1005). This is the only segment phrase that has never changed since the template film was finalized (S2; see sound-design 4.3 for details).
 
-## 已知坑
-- 初版收尾几乎总是偏保守（Q8：安静签名式→合影→发布会三级加码）——起稿就按"像一个产品发布"的规格给足 crane/舞台光/粒子
-- 结构先于特效：先有"四方飞入合影"结构再加码氛围；直接堆特效没有骨架
-- outro tagline 与字标下方文案查重（P4 dedupe 判例），同一句话全片只出现一次
+## Known pitfalls
+- The first draft of an ending is almost always too conservative (Q8: a quiet signature style → group photo → launch event, a three-level escalation) — from the first draft give the crane / stage light / particles at the spec of "like a product launch"
+- Structure before effects: first have the "fly in from four sides for a group photo" structure and then escalate the atmosphere; piling on effects directly leaves no skeleton
+- The outro tagline is checked for duplicates against the copy under the wordmark (the P4 dedupe precedent), and the same sentence appears only once in the whole film
 
-## 参考实现
-demos/outro/outro-group-photo-launch/OutroGroupPhotoLaunch.tsx（原 template/src/aifl/live/SceneOutroLive.tsx；30f sign-off hold 时长见 template/src/aifl/Main.tsx 时间线）
+## Reference implementation
+demos/outro/outro-group-photo-launch/OutroGroupPhotoLaunch.tsx (originally template/src/aifl/live/SceneOutroLive.tsx; for the 30f sign-off hold duration see the timeline in template/src/aifl/Main.tsx)
