@@ -1,39 +1,39 @@
 ---
 name: cursor-flyover
-一句话: 整页俯瞰后，相机依次飞到四个功能区 zoom-in 特写，SVG 光标先一步到位指点、点击留下涟漪并触发界面响应，最后拉回俯瞰
-适用: 单页产品的功能巡览：一镜带观众看完四个功能区，光标当"导游手指"
-时长: 约 8.0s（240f@30fps；俯瞰 22f · 四站各 44f（飞行 20f + 停留 24f）· 拉回 24f · hold 18f）
-能量: 中（等距巡航，节奏靠点击涟漪打点）
+一句话: After an overhead view of the whole page, the camera flies to four feature areas in turn for zoom-in close-ups, an SVG cursor arriving one step ahead to point, a click leaving a ripple and triggering a UI response, and finally it pulls back to the overhead view
+适用: A feature tour of a single-page product: one shot takes the viewer through four feature areas, with the cursor as the "tour guide's finger"
+时长: About 8.0s (240f@30fps; overhead 22f · four stops of 44f each (flight 20f + hold 24f) · pull-back 24f · hold 18f)
+能量: Medium (an even-paced cruise, with the rhythm marked by click ripples)
 ---
 
-## 意图
-替代"四个功能四段剪辑"的省镜方案：一个连续相机把四个角串成一条参观动线，光标是观众的注意力代理——它到哪、点哪，观众就看哪。空间连续让功能之间的位置关系也被顺带记住。
+## Intent
+A shot-saving alternative to "four features, four edited segments": one continuous camera strings four corners into a single visiting route, and the cursor is the viewer's attention proxy — wherever it goes and clicks, the viewer looks. Spatial continuity also makes the positional relationships between the features memorable along the way.
 
-## 动效核心
-- demo 用 porcelain 亮场（冷白 + 钴蓝），video-shotcraft 工作台总览（顶栏标志 + 字标）按 1:1 原生排版画在 2400×1500 世界画布上：俯瞰 s=0.66 看全貌，特写 s=1.3（世界 32px 字 → 屏幕 42px，可读）
-- 相机是查表步进：CAMS[0] 俯瞰 → 四个模块中心（左上 Frames rendered → 右上 Shot previews → 右下 Release flags → 左下 Top shots），`x/y/s` 三通道用不对称 in-out（bezier 0.55,0,0.18,1：起步干脆、落位很软）插值；站间飞行途中 s 额外拉远 ~8% 再推回（hop），并按屏幕速度加方向性运动模糊（SpeedBlur amount 0.09，封顶 8px）
-- 变换公式 `translate(960 − x·s, 540 − y·s) scale(s)`——x/y 是"相机对准点"（世界 px），改表即换巡览路线
-- **光标是手、相机是眼**：光标先走（swift 16f，一条与位移垂直的轻弧，起止弧度为 0），相机晚 2f 起步、20f 落定；光标在目标上"瞄"一拍后按下（clickAt = 起步 +22f），按下 3f 缩到 0.84 再过冲回弹；光标画在屏幕空间，屏幕上恒为 40px
-- 四个落点各对准一个真实控件，点击即有界面响应：分段控件 30D→90D（滑块平移 + 大数字旧值上滑、新值从下升起 + 12 根柱错峰弹簧到新高度）/ 数据点 tooltip 过冲弹出 + 引导线下落 / 开关弹簧滑动 + 灰度进度条 0→25% / 表格行染色 + 强调条 + 对勾描线
-- 每次点击触发 80px 圆环涟漪（18f，scale 0.3→1.5 淡出）
-- 第 4 站后相机 smooth 24f 拉回俯瞰，四处状态同框（"巡览结束"全家福），尾段极缓推近 1%
+## Motion core
+- The demo uses a porcelain bright field (cool white + cobalt blue), with the video-shotcraft workbench overview (header mark + wordmark) drawn at 1:1 native layout on a 2400×1500 world canvas: the overhead at s=0.66 shows the whole picture, the close-up at s=1.3 (a world 32px font → 42px on screen, readable)
+- The camera is a table-lookup stepper: CAMS[0] overhead → the four module centers (upper-left Frames rendered → upper-right Shot previews → lower-right Release flags → lower-left Top shots), with the `x/y/s` three channels interpolated by an asymmetric in-out (bezier 0.55,0,0.18,1: crisp start, very soft landing); mid-flight between stops s additionally pulls out ~8% and pushes back (hop), plus a directional motion blur by screen speed (SpeedBlur amount 0.09, capped at 8px)
+- Transform formula `translate(960 − x·s, 540 − y·s) scale(s)` — x/y is the "camera aim point" (world px), and changing the table changes the tour route
+- **The cursor is the hand and the camera is the eye**: the cursor goes first (swift 16f, a light arc perpendicular to the displacement, with zero curvature at start and end), the camera starts 2f later and settles in 20f; the cursor "aims" for a beat on the target and then presses (clickAt = start +22f), shrinking to 0.84 over 3f on press and then overshooting back; the cursor is drawn in screen space and is always 40px on screen
+- Each of the four landing points is aimed at a real control, and the click gets an immediate UI response: a segmented control 30D→90D (the slider translates + the big number's old value slides up and the new value rises from below + 12 bars springing in a stagger to their new heights) / a data point tooltip popping out with overshoot + a guide line dropping / a toggle spring-sliding + a gray progress bar 0→25% / a table row tinted + an accent bar + a check mark drawn
+- Each click triggers an 80px ring ripple (18f, scale 0.3→1.5 fading out)
+- After the 4th stop the camera smoothly pulls back to the overhead over 24f, with all four states in one frame (the "tour over" family portrait), and the tail segment pushes in very slowly 1%
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 特写倍率 | s=1.3（俯瞰 0.66） | 世界原生排版，倍率按"要读的字 ≥40px 屏幕字高"反推，>1.6 时模块出画 |
-| 步进节奏 | 飞行 20f / 停留 24f | 停留是读功能位，短于 15f 变"扫过"没有"参观" |
-| 光标领先 | 起步早 2f、到位早 6f | 0 = 光标被相机拖着走（像录屏）；>10f 观众先看光标再找画面 |
-| 点击涟漪 | 18f，scale 0.3→1.5 | 涟漪是节拍器，四次点击等距（每 44f）——配 SFX click 四连 |
-| 巡览顺序 | 左上→右上→右下→左下 | 改 CAMS / TARGETS 表即换路线；保持相邻模块相邻访问，对角跳跃会晕 |
-| 收尾拉回 | smooth 24f 回俯瞰 | 不拉回就停在最后一个模块；拉回让四处状态同框成海报 |
+| Close-up magnification | s=1.3 (overhead 0.66) | World-native layout; the magnification is back-solved from "text to read ≥40px screen height", and at >1.6 modules go out of frame |
+| Stepping rhythm | flight 20f / hold 24f | The hold is the feature-reading slot; shorter than 15f becomes "swept past" with no "visit" |
+| Cursor lead | starts 2f early, arrives 6f early | 0 = the cursor is dragged along by the camera (like a screen recording); >10f and the viewer looks at the cursor first and then looks for the picture |
+| Click ripple | 18f, scale 0.3→1.5 | The ripple is the metronome, with the four clicks equally spaced (every 44f) — pair with a four-click SFX run |
+| Tour order | upper-left → upper-right → lower-right → lower-left | Changing the CAMS / TARGETS tables changes the route; keep adjacent modules visited adjacently, since diagonal jumps are dizzying |
+| Closing pull-back | smooth 24f back to overhead | Without the pull-back it stops on the last module; the pull-back puts the four states in one frame as a poster |
 
-## 已知坑
-- 用真实产品截图时，TARGETS 落点要重新标到截图里控件的中心；截图要 ≥1.3 倍特写倍率的原生分辨率（Q2）
-- 相机表的 x/y 是世界 px 坐标，世界画布宽高比变了（如换竖屏）需整表重标
-- 光标与相机已解耦（各自一张表），但两者的起步/到位帧差要成对改，否则点击时相机还在动、界面响应会被运动模糊吃掉
-- 运动模糊别给太多：亮场 UI 在 hop 末段仍高速时，amount > 0.12 会读作"失焦"而不是"运动"
+## Known pitfalls
+- When using real product screenshots, re-mark the TARGETS landing points to the control centers in the screenshot; the screenshot needs native resolution for ≥1.3× close-up magnification (Q2)
+- The camera table's x/y are world px coordinates, and when the world canvas aspect ratio changes (e.g. switching to portrait) the whole table needs re-marking
+- The cursor and camera are decoupled (a table each), but the start / arrival frame offsets between the two must be changed in pairs, otherwise the camera is still moving at the click and the UI response is eaten by the motion blur
+- Do not give too much motion blur: when a bright-field UI is still moving fast at the end of the hop, an amount >0.12 reads as "out of focus" and not "motion"
 
-## 参考实现
+## Reference implementation
 demos/camera/cursor-flyover/
-（CursorFlyover.tsx）
+(CursorFlyover.tsx)

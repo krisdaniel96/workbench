@@ -1,51 +1,51 @@
 ---
 name: overhead-camera-moves
-一句话: 俯拍揭示两式——tilt-reveal 俯仰抬正揭示、overhead-tabletop-drop 桌面卡阵横滑骤降扎入
-适用: 用"俯仰角"讲故事的开场/转场：单页 establishing 用 A，多页巡视择一扎入用 B
-时长: A 120f（4s）/ B 140f（4.7s）
-能量: A 中 / B 中高
+一句话: Two overhead-shot reveals — tilt-reveal (a tilt up that rights the page into a reveal) and overhead-tabletop-drop (a tabletop card array slides across, then plunges in)
+适用: Openings / transitions that tell the story through the "pitch angle": use A for a single-page establishing shot, and B to pick one from a multi-page survey and plunge in
+时长: A 120f (4s) / B 140f (4.7s)
+能量: A medium / B medium-high
 标签: opening、transition
 ---
 
-## 意图
-库内俯拍视角一直空缺——crane-rise 是"平移+缩放"的升起（俯仰角
-不动），space-camera C 式 drone-dive 是俯冲降落一镜到底；这两式让
-**俯仰角本身讲故事**：A 是揭示——整页 rotateX 平躺、开场只见远端上缘
-一条发光的透视窄带（像天际线上的第一道光），机位"抬头"回正，内容一排排
-涌入视野，像掀开桌上的图纸；B 是选择——三张页面卡平躺成桌面卡阵，相机俯拍横向滑过依次
-掠过（韦斯·安德森 tabletop），滑到目标页猛地俯冲扎入、抬正成满屏，
-"巡视一圈，就选这张"。选型：单页开场用 A，多页转场/开场用 B。
+## Intent
+The library has had no overhead viewpoint — crane-rise is a "translate + scale" rise (the pitch angle
+unchanged), and space-camera's style C drone-dive is a dive-and-landing in one take; these two styles let
+**the pitch angle itself tell the story**: A is a reveal — the whole page lies flat with rotateX, and at the open only a glowing perspective sliver of the far upper edge
+is visible (like the first light on a skyline), the camera "lifts its head" back to level, and the content
+floods into view row by row, like lifting the cover off drawings on a table; B is a choice — three page cards lie flat as a tabletop card array, and the camera, shooting from overhead, slides across horizontally past each in turn
+(Wes Anderson tabletop), then at the target page dives down and plunges in, righting itself into a full screen,
+"survey the lot, and pick this one". Selection: use A for a single-page opening, and B for a multi-page transition / opening.
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Two-style selection
+| Style | Method | Use |
 |----|------|------|
-| A tilt-reveal | 整页绕下沿铰链 rotateX 86° 正面朝上平躺，40f 抬正（过冲 −2.2° 再软回），角度/缩放/铰链位置/透视/视点高度共用一条进度 | 开场 establishing；单主体 |
-| B overhead-tabletop-drop | 卡阵平躺 rotateX 62°，pan 段只动 translateX 横滑掠过，drop 段角度/缩放/位移三通道同跑扎入落版 | 多页巡视后择一；转场/开场两用 |
+| A tilt-reveal | The whole page lies flat face-up on a hinge at its bottom edge with rotateX 86°, and rights itself over 40f (overshooting −2.2° and then softly returning), with angle / scale / hinge position / perspective / eye height sharing one progress | Opening establishing shot; a single subject |
+| B overhead-tabletop-drop | The card array lies flat at rotateX 62°, the pan segment moves only translateX sliding past, and in the drop segment angle / scale / displacement run on three channels together to plunge in and land | Choosing one after a multi-page survey; usable for both transitions and openings |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 俯角 | rotateX 86°（f0–20 极缓 creep 到 83°）→ −2.2°（f60，速度归零）→ 0°（f70），主段 EASE.swift 不对称 in-out、过冲回落 smooth，transformOrigin 50% 100%（下沿铰链） | 首版 −55° 太弱：f0 仍见半页，无"窄带"悬念（实渲判例）；视点低于页面平面会看到背面（窄带里的字上下颠倒，实渲判例）——视点要在页面上方；分段各用 out-cubic 会在接缝处速度突变 |
-| A 联动 | perspective 700→1500、视点 y 从铰链上方 300px → 画面中心；scale 2.5→0.84（落定留边看见舞台）、铰链 y 600→935；背景光池与浮尘反向视差下移 150px | perspective 不联动则俯角初始见不到"只露一条"；背景不视差读作页面在转、不是相机抬头 |
-| A 收尾 | 机位 f70 落定；38–82 面积图折线描出、80f 终点光点亮起；70–120 极缓推近 1→1.018 | 过冲幅度 ≤3°，再大读作弹簧不是机位；69f 纯静止太长（> 1s 死帧），hold 段要有极缓推近 |
-| B pan 段 | 0–50f 只改 translateX +760→−360（smooth），角度不动；50–58 停 8f 选定（目标稿离桌 16px、它的顶灯亮、另两盏暗到 35%） | pan 段动角度 = 两段职责糊掉（判例：pan 巡视、drop 表态）；没有选定那一拍，扎入读作随机 |
-| B drop 段 | 58–86f 三通道同跑：rotateX 62→−1.6→0.5→0（零速起步的不对称曲线 + smooth 回落过冲）、scale 1→2.04→2.0（起步带 ~5% 预备回缩）、translateX −360→0 | 三通道必须同跑；分先后读作两个动作；pan 静止后直接 out-cubic 起跳是速度突变 |
-| B 卡阵 | 卡片 996×560（16:9 精确比），落版 scale 2.0 恰满屏正视；transform 顺序 translateX→rotateX→scale | 顺序错了 pan 会带出弧线轨迹 |
-| B 地板 | 深石墨台面 + 发丝网格 + 每张稿一盏顶灯光池/体积光束 + 稿下印刷标签（01 SHOTS…） | 无地板参照，横滑段读不出"相机在动"；暗桌白稿的反差就是层次 |
-| B 收尾 | 机位 f94 落版；98–118 页面内金色镜头块滑入分镜板空槽（一次过冲）；94–140 极缓推近 1→1.012 | 落版后完全静止 47f 偏死；页面内给一个小动作收尾 |
+| A pitch angle | rotateX 86° (f0–20 a very slow creep to 83°) → −2.2° (f60, speed reaching zero) → 0° (f70), main segment EASE.swift asymmetric in-out, overshoot return smooth, transformOrigin 50% 100% (bottom-edge hinge) | The first version's −55° was too weak: f0 still showed half a page and had no "sliver" suspense (a render precedent); an eye point below the page plane shows the back (the text in the sliver upside down, a render precedent) — the eye point must be above the page; using out-cubic on each segment causes a speed jump at the seams |
+| A linkage | perspective 700→1500, eye y from 300px above the hinge → the picture center; scale 2.5→0.84 (leaving margins at settling so the stage is visible), hinge y 600→935; the background light pool and floating dust parallax in reverse, shifting down 150px | If perspective is not linked the initial pitch angle cannot show "just a strip"; a background without parallax reads as the page rotating and not the camera lifting its head |
+| A close | The camera settles at f70; at 38–82 the area-chart polyline is drawn, with the end-point light dot lighting at 80f; 70–120 a very slow push-in 1→1.018 | Overshoot amplitude ≤3°, and larger reads as a spring and not a camera; 69f of pure stillness is too long (a >1s dead frame), so the hold segment needs a very slow push-in |
+| B pan segment | 0–50f changes only translateX +760→−360 (smooth), angle unchanged; 50–58 a pause of 8f to select (the target draft lifts 16px off the table, its overhead light turns on, and the other two lights dim to 35%) | Moving the angle in the pan segment = blurring the two segments' duties (precedent: pan surveys, drop commits); without the selecting beat the plunge reads as random |
+| B drop segment | 58–86f three channels run together: rotateX 62→−1.6→0.5→0 (an asymmetric curve with a zero-speed start + a smooth return overshoot), scale 1→2.04→2.0 (with a ~5% preparatory recoil at the start), translateX −360→0 | The three channels must run together; sequencing them reads as two actions; jumping off with out-cubic straight after the pan stops is a speed jump |
+| B card array | Cards 996×560 (exact 16:9), with the landing scale 2.0 exactly filling the screen head-on; transform order translateX→rotateX→scale | With the wrong order the pan brings out an arc trajectory |
+| B floor | A deep graphite tabletop + hairline grid + one overhead-light pool / volumetric beam per draft + printed labels under the drafts (01 SHOTS…) | Without a floor reference the sliding segment cannot read "the camera is moving"; the contrast of white drafts on a dark table is the layering |
+| B close | The camera lands at f94; at 98–118 a gold lens block inside the page slides into the storyboard's empty slot (one overshoot); 94–140 a very slow push-in 1→1.012 | Fully still for 47f after landing is a bit dead; give the page a small action to close |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 大角度透视下卡片必须 backfaceVisibility hidden + translateZ(4px)
-  兜底，否则个别帧背面/深度穿帮
-- A 与 crane-rise-reveal 同片二选一——都是开场揭示，两个"揭示开场"
-  等于没有揭示
-- B pan 段角度锁死是命门（两段职责分离判例）：巡视归巡视、扎入归
-  扎入，混着动观众不知道相机想干嘛
-- 两式都是"相机大动作"，与 space-camera/crane-rise 同屏段落互斥，
-  一个段落只能有一个持镜人
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- At large-angle perspective the cards must have backfaceVisibility hidden + a translateZ(4px)
+  fallback, otherwise individual frames show the back / depth glitches
+- A and crane-rise-reveal are alternatives in one film — both are opening reveals, and two "reveal openings"
+  amount to no reveal
+- B's pan-segment angle lock is the lifeline (the two-segment separation-of-duties precedent): surveying is surveying and plunging is
+  plunging, and mixing the movements leaves the viewer not knowing what the camera wants
+- Both styles are "big camera moves" and are mutually exclusive in one segment with space-camera/crane-rise;
+  a segment can have only one camera operator
 
-## 参考实现
+## Reference implementation
 demos/camera/overhead-camera-moves/
-（OverheadTabletopDrop.tsx / TiltReveal.tsx）
+(OverheadTabletopDrop.tsx / TiltReveal.tsx)
