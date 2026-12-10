@@ -1,55 +1,55 @@
 ---
 name: picker-carousel-feature-cycle
-一句话: 移动端风竖向选择器——焦点药丸不动、内容穿过它，每项带明显 outQuint 减速吸附后完全静止，按到中心距离分层控制透明度/字号/灰度，落定时药丸做 scaleY 极轻呼吸
-适用: 逐个念出功能名/场景名的列表镜头；"选一个"的交互演示；移动端产品的 picker 类控件展示
-时长: 约3.6s（108f@30fps）
-能量: 中（每一次吸附都是一个节拍点，5 拍匀速推进）
+一句话: A mobile-style vertical picker — the focus pill stays still while the content passes through it, each item decelerating with a pronounced outQuint to snap and then going completely still, with opacity / font size / grayscale layered by distance from the center, and the pill doing a very light scaleY breath on settling
+适用: A list shot that reads out feature names / scenario names one by one; an interaction demo of "pick one"; showcasing picker-type controls in mobile products
+时长: About 3.6s (108f@30fps)
+能量: Medium (each snap is a beat point, advancing at constant pace over 5 beats)
 ---
 
-## 意图
-把"选择"这件事的物理感做出来：焦点框是固定的，是内容在滚动并被吸住。
-每项停下后必须**真的静止几帧**——连续滚动读作 loading 动画，停顿才读作
-"这一项被选中了"。距离衰减（透明度 + 字号 + 灰度三通道同时衰减）是让
-观众视线始终锁在中间那一行的唯一手段。
+## Intent
+Make the physicality of "selection" tangible: the focus frame is fixed, and it is the content that scrolls and gets caught.
+After each item stops it must **truly be still for a few frames** — continuous scrolling reads as a loading animation, and the pause is what reads as
+"this item was selected". Distance attenuation (opacity + font size + grayscale attenuating on three channels at once) is the only means of keeping
+the viewer's gaze always locked on the middle row.
 
-## 动效核心
-- 视口 300×170px（5 行 × rowH 34），焦点药丸固定在第 3 行位置
-  （`top: rowH*2`），白底 + 1px `#E3E3E6` 描边 + `0 2px 8px rgba(0,0,0,.06)`
-- 全程 `t 0.05→0.95` 匀速切成 STEPS=5 步；步内位移
-  `outQuint(min(1, local/(1−HOLD)))`，HOLD=5/14 的尾段完全不动
-  （每步≈0.65s = 走位≈0.42s + 静止≈0.23s）
-- 列表整体 `translateY(rowH*2 − pos*rowH)`——移动的是内容，药丸零位移
-- 距离衰减（`d = |i − pos|`）分三段：opacity `d≤1` 时 1→0.55、
-  `1<d≤2` 时 0.55→0.18；fontSize 17→14px（按 `d/2`）；
-  color `d<0.5` 用 INK、`d<1.5` 用 MID、更远用 `#B9B9BE`
-- 行内图标 opacity `max(0, 1 − d*1.6)`——只有焦点行看得见图标
-- 落定后药丸 `scaleY 1 + sin(min(1, land/0.6)·π)*0.06` 呼吸一下
-  （`land` 只在 HOLD 段内 >0，即吸附完成才呼吸）
-- 视口上下各 26% 的 alpha 渐隐遮罩（`mask-image` 透明→不透明），让进出项自然消隐
+## Motion core
+- Viewport 300×170px (5 rows × rowH 34), with the focus pill fixed at the 3rd row position
+  (`top: rowH*2`), white fill + 1px `#E3E3E6` outline + `0 2px 8px rgba(0,0,0,.06)`
+- Throughout, `t 0.05→0.95` is divided at constant speed into STEPS=5 steps; the in-step displacement is
+  `outQuint(min(1, local/(1−HOLD)))`, with the HOLD=5/14 tail fully still
+  (each step ≈0.65s = movement ≈0.42s + stillness ≈0.23s)
+- The list as a whole `translateY(rowH*2 − pos*rowH)` — what moves is the content, and the pill has zero displacement
+- Distance attenuation (`d = |i − pos|`) in three bands: opacity 1→0.55 for `d≤1`,
+  0.55→0.18 for `1<d≤2`; fontSize 17→14px (by `d/2`);
+  color INK for `d<0.5`, MID for `d<1.5`, and `#B9B9BE` farther out
+- In-row icon opacity `max(0, 1 − d*1.6)` — only the focus row's icon is visible
+- After settling the pill breathes once with `scaleY 1 + sin(min(1, land/0.6)·π)*0.06`
+  (`land` is >0 only within the HOLD segment, i.e. it breathes only once the snap is complete)
+- The viewport's top and bottom 26% each get an alpha fade mask (`mask-image` transparent → opaque), letting the entering and exiting items vanish naturally
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 行高/可见行数 | rowH 34px × 5 行，焦点在第 3 行 | 可见行数必须是奇数，否则焦点行不在视觉正中 |
-| 步数 | STEPS=5，窗口 t 0.05→0.95 匀速 | 5 拍是 3.6s 的舒适上限；7 拍每拍就压到 0.46s 读不清 |
-| HOLD | 5/14 ≈ 0.357（每步尾段静止≈0.23s） | **命门**：HOLD 归零就变成匀速滚动，完全丢掉"吸附"语义 |
-| 吸附缓动 | outQuint（作用在 local/(1−HOLD) 上） | outQuint 的急减速就是"被磁铁吸住"的手感，outCubic 太软 |
-| opacity 衰减 | 1 → 0.55（d≤1）→ 0.18（d≤2） | 相邻行留 0.55 是让观众感知"上下还有内容"；降到 0.3 就孤立了 |
-| fontSize 衰减 | 17→14px，按 min(1, d/2) | 字号差是第二重景深；只做透明度会显得扁 |
-| 图标可见性 | max(0, 1 − d·1.6) | 只有焦点行带图标，是"当前项"的额外标记 |
-| 药丸呼吸 | scaleY 1→1.06→1，落定后 0.6·HOLD 内走完 | 0.06 已到上限；再大就读作药丸自己在动，抢了内容的戏 |
+| Row height / visible rows | rowH 34px × 5 rows, focus on the 3rd row | The visible row count must be odd, otherwise the focus row is not at the visual center |
+| Steps | STEPS=5, window t 0.05→0.95 at constant speed | 5 beats is the comfortable ceiling for 3.6s; with 7 beats each beat is squeezed to 0.46s and unreadable |
+| HOLD | 5/14 ≈ 0.357 (each step's tail stillness ≈0.23s) | **The lifeline**: zeroing HOLD turns it into constant-speed scrolling and completely loses the "snap" semantics |
+| Snap easing | outQuint (applied to local/(1−HOLD)) | outQuint's sharp deceleration is the feel of "caught by a magnet"; outCubic is too soft |
+| opacity attenuation | 1 → 0.55 (d≤1) → 0.18 (d≤2) | Keeping 0.55 on adjacent rows lets the viewer sense "there is more above and below"; dropping to 0.3 isolates the row |
+| fontSize attenuation | 17→14px, by min(1, d/2) | The font-size difference is a second layer of depth of field; opacity alone looks flat |
+| Icon visibility | max(0, 1 − d·1.6) | Only the focus row carries an icon, an extra marker for the "current item" |
+| Pill breath | scaleY 1→1.06→1, completed within 0.6·HOLD after settling | 0.06 is already the ceiling; larger reads as the pill itself moving, stealing the content's scene |
 
-## 已知坑
-- 药丸必须是 **`translateY` 零位移的固定层**，`scaleY` 呼吸也不能带
-  位移，否则焦点框漂移，"内容穿过焦点"的语义立刻失效
-- 距离衰减写在 `fontSize` 上会触发逐帧重排（行高固定所以布局不跳），
-  行高若改成 auto 就会抖；rowH 必须写死
-- 渐隐用 `mask-image` 做 alpha 遮罩，不要叠纸色色块：底色一旦是渐变/有光斑，色块遮罩就会露出矩形边界带
-- 左外侧 24×24 的方形 app 图标（深底 + video-shotcraft 标志反白版）用
-  `margin:-12px 0 0 -186px` 相对画面中心定位；改视口宽度必须同改 186px
-- ITEMS 是 video-shotcraft 的 7 条功能名（"Shot recipe cards" 等），换成别的功能名时
-  字长变化会影响居中观感——单行超过 300px 就要缩字号而不是换行
+## Known pitfalls
+- The pill must be a **fixed layer with zero `translateY` displacement**, and the `scaleY` breath must not carry
+  displacement either, otherwise the focus frame drifts and the "content passes through the focus" semantics fail at once
+- Writing the distance attenuation on `fontSize` triggers per-frame reflow (the row height is fixed so the layout does not jump),
+  and if the row height is changed to auto it jitters; rowH must be hard-coded
+- Do the fade with an alpha mask via `mask-image` and do not stack paper-colored blocks: once the background is a gradient / has light spots, a color-block mask exposes a rectangular edge band
+- The 24×24 square app icon outside the left (a dark base + the reversed-white video-shotcraft mark) is positioned relative to the picture center with
+  `margin:-12px 0 0 -186px`; changing the viewport width requires changing 186px accordingly
+- ITEMS is video-shotcraft's 7 feature names ("Shot recipe cards" etc.); when swapping in other feature names
+  the change in text length affects the centered look — a single line over 300px needs a smaller font and not a line wrap
 
-## 参考实现
+## Reference implementation
 demos/interaction/picker-carousel-feature-cycle/
-（PickerCarouselFeatureCycle.tsx）
+(PickerCarouselFeatureCycle.tsx)

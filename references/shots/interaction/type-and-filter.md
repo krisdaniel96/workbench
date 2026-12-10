@@ -1,37 +1,37 @@
 ---
 name: type-and-filter
-一句话: 真实 UI 上打字搜索、网格自己收敛成一张卡、点击穿透进详情页
-适用: 功能演示的"操作叙事"段；搜索/筛选/进入详情的任何交互链路
-时长: 约 2.5s（118–190f）
-能量: 中（发牌高能段之后的从容一拍）
+一句话: Typing a search on a real UI, the grid converging by itself into a single card, and a click penetrating into the detail page
+适用: The "operation narrative" segment of a feature demo; any interaction chain of search / filter / entering a detail
+时长: About 2.5s (118–190f)
+能量: Medium (an unhurried beat after the high-energy dealing segment)
 ---
 
-## 意图
-让观众"跟着做一遍"：看清输入了什么、页面怎么响应、点了哪里。这是全片唯一模拟真人操作的镜头，节奏必须像人手，不能像脚本。
+## Intent
+Let the viewer "follow along once": see clearly what was typed, how the page responded, and where the click landed. This is the only shot in the film simulating a real person's operation, so the rhythm must be like a human hand and not like a script.
 
-## 动效核心
-- 相机贴近搜索框（zoom 2.0，输入字有效字高 ≈30px）逐字符打字，光标常亮→闪烁；打完的呼吸位拉开到满幅全景（zoom 1.0）看网格收敛
-- 打完留一口气，然后非目标卡按阅读序错峰淡出下沉，网格收敛
-- 目标卡滑到首行槽位，途中浮起 + 阴影变宽
-- 指针在全景里滑到目标卡（屏幕尺寸恒定），双圈强调色（模板片为琥珀）ripple 点击确认，相机推进穿透进详情页交棒转场
+## Motion core
+- The camera sticks close to the search box (zoom 2.0, effective text height of the typed characters ≈30px) typing character by character, the cursor always on → blinking; at the breathing beat after typing it pulls out to a full-frame wide shot (zoom 1.0) to watch the grid converge
+- After typing a breath is left, then the non-target cards fade out and sink in a stagger in reading order, and the grid converges
+- The target card slides to the first-row slot, lifting + widening its shadow along the way
+- The pointer slides to the target card in the wide shot (screen size constant), a double-ring accent-color (amber in the template film) ripple confirms the click, and the camera pushes in to penetrate into the detail page and hand off the transition
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 打字速度 | 3f/字符（TYPE_START=128，"nano-lab" 8 字符 ≈149 收尾） | 初版嫌快返工后的定稿值（"unhurried"）；交互演示按真人操作速度走（R3） |
-| 呼吸位 | 打完到过滤 FILTER_START=160，留 ~11f（0.37s） | 打完立刻过滤读作机器自动，观众跟不上因果 |
-| 光标 | 打字时常亮，之后 8f 周期闪烁；点击 176f，光标 185f 消失 | 打字中闪烁会读作卡顿；常亮→闪烁的切换本身就是"打完了"的信号 |
-| 过滤退场 | 25 张非目标卡按阅读序 0.4f 间隔错峰，各 5f 淡出+下沉 8px | 同时消失读作页面崩溃；错峰哪怕只差 0.4f 也够 |
-| 目标卡滑位 | 10f 滑到首行槽位，bezier(0.35,0,0.2,1)，途中 sin 浮起 z 18px、scale +0.02、阴影随浮起变宽 | 终点必须是布局真实槽位（Q9），滑到画面中央悬停就假了 |
-| 点击确认 | 两圈同心强调色 ripple（起点差 3f、各 10f、半径 14→54/78）+ 3px 描边 + 40px 辉光，随后相机 16f 推进 zoom 2.2 | 单圈 ripple 太轻看不见；推进交棒给 flash-cut 盖住换页硬切（组件见 assets/lib/FlashCut.tsx，用法：from = 切点 − 5，跨骑硬切两侧各 5f） |
-| 搜索框 | 页面底色补丁盖掉纹理里的 placeholder（保留放大镜图标），文字层叠上去打 | 直接在截图纹理上叠字会和烤入的 placeholder 重影 |
+| Typing speed | 3f per character (TYPE_START=128, "nano-lab" 8 characters ≈149 to finish) | The settled value after the first version was reworked for being too fast ("unhurried"); interaction demos run at a real person's operating speed (R3) |
+| Breathing beat | After typing until the filter FILTER_START=160, leaving ~11f (0.37s) | Filtering right after typing reads as automatic machine action, and the viewer cannot follow the causality |
+| Cursor | Always on while typing, then blinking at an 8f period; click at 176f, cursor disappears at 185f | Blinking while typing reads as stutter; the switch from always-on to blinking is itself the signal of "done typing" |
+| Filter exit | 25 non-target cards staggered at 0.4f intervals in reading order, each fading out + sinking 8px over 5f | Vanishing all at once reads as the page crashing; even a 0.4f stagger is enough |
+| Target card slide | 10f sliding to the first-row slot, bezier(0.35,0,0.2,1), with a sin lift on the way z 18px, scale +0.02, the shadow widening with the lift | The end point must be a real layout slot (Q9); sliding to the middle of the screen and hovering is fake |
+| Click confirmation | Two concentric accent-color ripples (start offset 3f, each 10f, radius 14→54/78) + a 3px outline + a 40px glow, then the camera pushes in over 16f to zoom 2.2 | A single-ring ripple is too light to see; the push-in hands off to a flash-cut covering the page-change hard cut (component see assets/lib/FlashCut.tsx, usage: from = cut point − 5, straddling the hard cut with 5f on each side) |
+| Search box | A page-background-color patch covers the placeholder in the texture (keeping the magnifier icon), with the text layered on top and typed | Layering text directly on the screenshot texture double-images with the baked-in placeholder |
 
-## 声音
-打字段钉 keyboard.mp3 并按 Sequence 截 24f 与动作严格等长（S4）；点击钉 click-camera（全片最响 vol 0.6，S2 响度分层）；网格飞走钉 whoosh-fast。
+## Sound
+The typing segment is pinned to keyboard.mp3, cut by Sequence to 24f strictly equal in length to the action (S4); the click is pinned to click-camera (the loudest of the whole film at vol 0.6, S2 loudness layering); the grid flying away is pinned to whoosh-fast.
 
-## 已知坑
-- 初版打字+过滤"太快了"被返工（R3）——交互镜头的第一版几乎总是偏快，起稿就按 3f/字符
-- 过滤后目标卡若不归位到真实槽位、悬浮在网格上方，读作假（Q9，曾因此近乎整文件重写）
+## Known pitfalls
+- The first version's typing + filtering was reworked for being "too fast" (R3) — the first version of an interaction shot is almost always too fast, so start the draft at 3f per character
+- If after the filter the target card does not return to a real slot and hovers above the grid, it reads as fake (Q9; this once caused a near-complete file rewrite)
 
-## 参考实现
-demos/interaction/type-and-filter/TypeAndFilter.tsx（原 template/src/aifl/live/SceneFlyIn.tsx 118–190 段）
+## Reference implementation
+demos/interaction/type-and-filter/TypeAndFilter.tsx (originally template/src/aifl/live/SceneFlyIn.tsx lines 118–190)

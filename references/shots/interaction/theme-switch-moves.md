@@ -1,47 +1,47 @@
 ---
 name: theme-switch-moves
-一句话: 主题切换两式——theme-sweep 斜向扫场（边界扫过处就地换肤）与 palette-ripple 组合款（⌘K 面板收缩成点、涟漪从点荡开换肤）
-适用: 深色模式/主题功能的叙事段落；同一 UI "在你眼前变色"而非切到新场景
-时长: A 140f（4.7s）/ B 156f（5.2s）
-能量: A 中 / B 中高（组合款有完整因果链）
+一句话: Two theme-switch styles — theme-sweep, a diagonal sweep across the field (skin changes in place wherever the boundary passes), and palette-ripple, a combo style (a ⌘K panel contracts to a dot and a ripple spreads from the dot to reskin)
+适用: Narrative segments for dark-mode / theme features; the same UI "changing color before your eyes" rather than cutting to a new scene
+时长: A 140f (4.7s) / B 156f (5.2s)
+能量: A medium / B medium-high (the combo style has a complete causal chain)
 ---
 
-## 意图
-深浅模式切换的两种拍法。A（Notion/Figma/Linear 惯用）：15° 斜向
-边界带亮线扫过全画面（demo 从开关所在的右侧扫向左侧），边界经过处浅色**就地**变深色，同布局
-双主题共存一瞬——观众看到的是"同一个 UI 换肤"，不是转场。
-B（组合变异）：⌘K 面板输入 "dark" 回车，面板收缩成一个亮点，
-深色涟漪**从该点**荡开扫过全 UI——"命令引发换肤"的因果链完整可读。
-组合命门：涟漪圆心必须是面板收缩点、起始帧必须是收缩完成帧。
+## Intent
+Two ways to shoot a light / dark mode switch. A (the habit of Notion/Figma/Linear): a 15° diagonal
+boundary band with a bright line sweeps across the whole picture (the demo sweeps from the right side where the toggle sits toward the left); where the boundary passes, light turns dark **in place**, and the same layout
+with two themes coexists for an instant — the viewer sees "the same UI changing skin", not a transition.
+B (a combo variation): enter "dark" in the ⌘K panel and press Enter, the panel contracts into a bright dot,
+and a dark ripple spreads **from that dot** across the whole UI — the causal chain of "a command triggers the reskin" is complete and legible.
+The combo's lifeline: the ripple center must be the panel's contraction point, and the start frame must be the frame when the contraction completes.
 
-## 两式选型
-| 式 | 做法 | 适用 |
+## Two-style selection
+| Style | Method | Use |
 |----|------|------|
-| A theme-sweep-toggle | 特写顶栏日夜开关（zoom 2.0）：指针按下、旋钮弹簧拨到月亮（太阳收光芒长出月牙）→ 深色世界 clip-path polygon 15° 斜边从开关一侧扫过（64f，bezier(.3,0,.35,1)），同时相机 30f 拉开到全景；边界 = 晨昏线：白热核心线 + 亮侧随速度变宽的落日橙暮光带 + 夜侧冷蓝辉；扫完"开灯"（今日胶囊 / 此刻线 / 窗口轮廓光依次亮起）坐实 | 主题功能直接展示 |
-| B palette-theme-ripple | 面板弹簧落下→人手节奏逐字输入→回车面板 CRT 关机式收缩（先纵向压成亮线、再横向收成亮点）+ 亮点与横向余辉钉住 5f→圆形 clip 半径 6→1260px 强 ease-out 荡开，3px 白热环 + 珊瑚外辉 / 白色内辉 + 晚 4f 回声环，深色版 1.035→1 坐实、相机顺势呼气退回 | 命令面板+主题联动的高光段 |
+| A theme-sweep-toggle | A close-up of the top bar's day/night toggle (zoom 2.0): the pointer presses, the knob springs to the moon (the sun retracts its rays and a crescent grows) → the dark world's clip-path polygon 15° slanted edge sweeps across from the toggle's side (64f, bezier(.3,0,.35,1)), while the camera pulls out to the wide shot over 30f; the boundary = the terminator: a white-hot core line + a sunset-orange twilight band on the bright side widening with speed + a cold-blue glow on the night side; after the sweep "the lights come on" (a today capsule / now line / window rim light light up in turn) to confirm it | A direct display of the theme feature |
+| B palette-theme-ripple | The panel drops in on a spring → typed letter by letter at a human-hand rhythm → on Enter the panel contracts CRT-power-off style (first squeezed vertically into a bright line, then horizontally into a bright dot) + the bright dot and the horizontal afterglow pinned for 5f → a circular clip radius 6→1260px spreads with a strong ease-out, a 3px white-hot ring + coral outer glow / white inner glow + an echo ring 4f later, the dark version 1.035→1 confirms it, and the camera exhales and retreats along with it | A highlight segment linking a command palette with the theme |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 深色版制作 | 对色板逐键手工映射（bg/card/border 各自定深色值） | 滤镜反转出来的深色是错的（图像/头像全反） |
-| A 斜边超扫 | 斜线在世界坐标外扩 400px 计算多边形，终点越过左下角 | 不超扫角落残留浅色三角 |
-| A 因果 | 扫场起点紧贴开关、按下后 ~6f 边界就扫过开关；相机从开关特写拉开 | 边界从远处出现或晚 10f 以上，读不出"是这个开关引起的" |
-| A 海报帧 | 相机全景到位（40f）早于晨昏线过中线（~44–50f） | 拉开太晚 → 全景里看不到昼夜同屏，手法只剩特写 |
-| A 坐实 | 扫完后夜里才有的光依次亮起（今日胶囊 / 此刻线 / 窗口轮廓光） | 比 scale 0.99 更有语义；不要再叠全屏闪白 |
-| B 因果钉扎 | 亮点在收缩点挂 5f（+ 横向余辉），涟漪圆心=该点坐标、起始帧=亮点结束帧 | 圆心错位/错帧就断了"命令→换肤"因果（组合命门） |
-| B 涟漪半径 | 终值 ≈ 圆心到最远角距离 × 1.1（demo 1260px） | 终值给太大（如 2000+）曲线前段一闪而过，圆形读不出来 |
-| B 浅色层 | 扫场完成后条件卸载 | 真静止前提 |
+| Making the dark version | Map the palette by hand key by key (bg/card/border each with their own dark values) | A dark version produced by a filter inversion is wrong (images / avatars all inverted) |
+| A diagonal overscan | The slanted line is expanded 400px outside the world coordinates to compute the polygon, with the end point passing the lower-left corner | Without overscan a light triangle remains in the corner |
+| A causality | The sweep starts right at the toggle, and ~6f after the press the boundary has swept past the toggle; the camera pulls out from the toggle close-up | If the boundary appears from far away or more than 10f late, it cannot be read that "this toggle caused it" |
+| A poster frame | The camera reaches the wide shot (40f) earlier than the terminator crosses the midline (~44–50f) | Pulling out too late → day and night never share the screen in the wide shot, leaving only the close-up of the technique |
+| A confirmation | After the sweep, lights that exist only at night come on in turn (today capsule / now line / window rim light) | More semantic than scale 0.99; do not stack a full-screen white flash on top |
+| B causal pinning | The bright dot hangs at the contraction point for 5f (+ horizontal afterglow), the ripple center = that point's coordinates, the start frame = the bright dot's end frame | A misaligned center / frame breaks the "command → reskin" causality (the combo's lifeline) |
+| B ripple radius | End value ≈ the distance from the center to the farthest corner × 1.1 (demo 1260px) | An end value too large (e.g. 2000+) makes the front of the curve flash by and the circle cannot be read |
+| B light layer | Conditionally unmounted after the sweep completes | A precondition for true stillness |
 
-## 已知坑
-- demo 在为镜头设计的 video-shotcraft UI（A 发布周制作排期 / B 样片画廊）上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 两版布局必须逐像素一致——布局有出入就读作"切换到另一个页面"，
-  手法即失效
-- 真实页面实战：深浅两版分别真实截图（Q1），不做滤镜假深色
-- 一支片主题切换 ≤1 次：它是功能叙事不是转场，反复切读作演示事故
-- 声音：A 扫场一声长 whoosh；B 回车一声确认 + 涟漪荡开接 whoosh
-  （S4 拟音优先）
+## Known pitfalls
+- The demo was tuned on the video-shotcraft UI designed for the shot (A a release-week production schedule / B a sample-film gallery) — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- The two versions' layouts must match pixel for pixel — any layout difference reads as "switching to another page"
+  and the technique fails
+- In real use with a real page: take real screenshots of the light and dark versions separately (Q1) and do not fake a dark mode with a filter
+- A film has ≤1 theme switch: it is a feature narrative and not a transition, and repeated switching reads as a demo accident
+- Sound: A's sweep gets one long whoosh; B's Enter gets one confirmation + the ripple spreading followed by a whoosh
+  (S4 foley first)
 
-## 参考实现
+## Reference implementation
 demos/interaction/theme-switch-moves/
-（PaletteThemeRipple.tsx / ThemeSweepToggle.tsx）
+(PaletteThemeRipple.tsx / ThemeSweepToggle.tsx)

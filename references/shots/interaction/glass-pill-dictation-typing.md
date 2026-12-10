@@ -1,53 +1,53 @@
 ---
 name: glass-pill-dictation-typing
-一句话: 一条定宽玻璃胶囊以约 1.25 倍略大弹出后缓落到位，内部自左淡到右浓铺一层强调色暖光；光标先行、随后匀速打出听写句，光（连同胶囊背后的环境光）随打字进度渐渐退去，收尾成一条中性的磨砂玻璃条
-适用: 语音/AI 输入框的登场；"跟它说话"的交互提示镜头；高能段之间的一个安静过渡拍
-时长: 约3.3s（100f@30fps）
-能量: 低（全片最安静的一拍，只有光在退）
+一句话: A fixed-width glass capsule pops in about 1.25× slightly oversized and then eases into place, with a layer of accent-color warm light spread inside from faint on the left to dense on the right; the cursor leads, then a dictated sentence is typed at constant speed, and the light (along with the ambient light behind the capsule) gradually fades as the typing progresses, ending as a neutral frosted-glass strip
+适用: The entrance of a voice / AI input box; an interaction-hint shot of "talk to it"; a quiet transition beat between high-energy segments
+时长: About 3.3s (100f@30fps)
+能量: Low (the quietest beat of the whole film, only the light is receding)
 ---
 
-## 意图
-用"光随输入熄灭"讲一件很小的事：待命时它在发光（等你说话），你一开口
-它就把光让给文字。3.3s 里只做三件事——弹出、打字、光退。任何额外动作
-（弹跳、色变、图标动画）都会让这一拍不再是休止符。
+## Intent
+Use "the light going out as input comes in" to tell a very small thing: on standby it glows (waiting for you to speak), and the moment you speak
+it yields the light to the text. In 3.3s it does only three things — pop out, type, the light recedes. Any extra action
+(bouncing, color change, icon animation) stops this beat from being a rest.
 
-## 动效核心
-- 胶囊 1240×132、圆角 66、`padding: 0 20px 0 58px`，**定宽**（不随打字伸缩）；
-  听写字 56px、右端 92px 圆形声波按钮
-- 出场 `scale 1.25→1`，snappy（强 ease-out）20f；opacity 前 2f 就满——先"在了"再落位；
-  落位前 14f 带 6px→0 的景深虚化（放大段读作"离镜头更近"）
-- 材质：`backdrop-filter: blur(26px) saturate(1.3)` 真磨砂（背后的暖色光斑被它晕开），
-  上亮下暗白色体积渐变 + 1.5px 白描边 + 顶沿两端渐隐高光线 + 底缘内暗边 + 暖色两层落地影
-- 内嵌强调色光：`linear-gradient(90deg, α0 → α.18 @38% → α.62 @78% → 杏色 α.95 @100%)` 左淡右浓，
-  外加右下角一团 screen 叠加的高光——光在胶囊**内部**
-- 打字：光标 f2 先行，字符 f8 起匀速 2f/字铺完 28 字；光标 f66–74 撤掉
-- 光熄灭 `g = 1 − smooth(f10→f72)`，与打字同窗口；`g` 同时驱动四处：胶囊内渐层、胶囊背后那轮暖色"太阳"、
-  胶囊下方地面反光、声波按钮（实心暖色 → 描边中性），外泛光 `60g px`
-- 声波 5 根竖条基准高 `[30,16,24,13,20]`（左高右低），叠 `±2.4·sin(f·0.5 + i·1.7)` 极轻呼吸
+## Motion core
+- The capsule 1240×132, corner radius 66, `padding: 0 20px 0 58px`, **fixed width** (not stretching with typing);
+  dictation text 56px, with a 92px round sound-wave button at the right end
+- Entrance `scale 1.25→1`, snappy (strong ease-out) 20f; opacity is full within the first 2f — "be there" first, then settle into place;
+  the 14f before settling carries a 6px→0 depth-of-field blur (the enlarged segment reads as "closer to the lens")
+- Material: `backdrop-filter: blur(26px) saturate(1.3)` a true frosted glass (the warm light spots behind it are diffused by it),
+  a white volume gradient bright on top and dark at the bottom + a 1.5px white outline + fading highlight lines at both ends of the top edge + an inner dark edge at the bottom rim + two layers of warm landing shadow
+- Inset accent-color light: `linear-gradient(90deg, α0 → α.18 @38% → α.62 @78% → apricot α.95 @100%)`, faint on the left and dense on the right,
+  plus a screen-blended highlight at the lower right — the light is **inside** the capsule
+- Typing: the cursor leads at f2, characters from f8 at a constant 2f per character, finishing 28 characters; the cursor is withdrawn at f66–74
+- Light fading `g = 1 − smooth(f10→f72)`, in the same window as the typing; `g` drives four places at once: the capsule's inner gradient, the warm "sun" behind the capsule,
+  the floor reflection under the capsule, and the sound-wave button (solid warm → outlined neutral), with an outer bloom `60g px`
+- The sound wave's 5 vertical bars at baseline heights `[30,16,24,13,20]` (high on the left, low on the right), overlaid with a very light `±2.4·sin(f·0.5 + i·1.7)` breathing
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 胶囊定宽 | 1240px（≈整句宽度 1.8 倍） | **定宽是关键**：随字伸缩会读作 chip 而不是输入条 |
-| 出场缩放 | scale 1.25→1，snappy 20f | 1.25 倍是"从观众面前落回去"的量；1.5 倍就成了 pop 弹窗 |
-| opacity 时序 | 前 2f 跳满（早于缩放落位） | 同步淡入会让它像"渐渐出现"，失掉那一下轻微的实感 |
-| 内嵌光 | 90deg、0 → .18@38% → .62@78% → .95@100% | 光必须在胶囊内部；改成外 glow 就成了"待通知"而不是"待输入" |
-| 打字 | 28 字符，f8 起 2f/字匀速 | 加 ease 就读作"有人在犹豫"；听写是匀速的 |
-| 光熄灭 | 1 → 0，f10→f72 smooth | 与打字同窗口是全片唯一的因果：光让位给文字 |
-| 环境光跟随 | 背后暖光 0.15+0.6g、地面反光 0.22g | 只熄胶囊、环境不变，亮场里"光退"会读不出来 |
-| 声波竖条 | 5 根、±2.4px | 幅度到 6px 就成了"正在录音"的活跃态，与"待命"矛盾 |
-| 光标 | f2 先行、f66–74 撤 | 光标先于文字出现，是"输入框已就绪"的信号 |
+| Capsule fixed width | 1240px (≈1.8× the width of the whole sentence) | **Fixed width is the key**: stretching with the text reads as a chip and not an input bar |
+| Entrance scale | scale 1.25→1, snappy 20f | 1.25× is the amount of "settling back from in front of the viewer"; 1.5× becomes a pop popup |
+| opacity timing | jumps to full within the first 2f (earlier than the scale settling) | A synchronized fade-in makes it look like "gradually appearing" and loses that slight tangibility |
+| Inset light | 90deg, 0 → .18@38% → .62@78% → .95@100% | The light must be inside the capsule; changing it to an outer glow makes it "awaiting a notification" and not "awaiting input" |
+| Typing | 28 characters, from f8 at a constant 2f per character | Adding an ease reads as "someone hesitating"; dictation is constant speed |
+| Light fading | 1 → 0, f10→f72 smooth | Being in the same window as the typing is the film's only causality: the light yields to the text |
+| Ambient light following | backdrop warm light 0.15+0.6g, floor reflection 0.22g | Dimming only the capsule with the environment unchanged leaves the "light receding" unreadable on a bright field |
+| Sound-wave bars | 5 bars, ±2.4px | An amplitude of 6px becomes the active state of "recording", contradicting "on standby" |
+| Cursor | leads at f2, withdrawn at f66–74 | The cursor appearing before the text is the signal that "the input box is ready" |
 
-## 已知坑
-- backdrop-filter 只晕它**背后**的层：暖色光斑必须放在胶囊之下（同一层叠上下文里先画），
-  光斑离胶囊太远时磨砂看起来就是一块平白板
-- 亮场里光的明暗对比远小于暗场：内嵌光要给到杏色 .95 的饱和度，并让背后环境光一起退，否则"光退"不成立；
-  要做暗场版，把舞台换回近黑、光色降饱和即可，曲线不用动
-- 声波竖条是持续呼吸（不受 g 控制），首尾帧高度不同——用作 loop 素材时把频率调成 2π/时长 的整数倍
-- 打字进度 `floor(p·len + 1e-6)`，那个 epsilon 是防止末字符在整点因浮点误差不出现，别删
-- WARM / APRICOT 两个变量是内嵌光、外泛光、环境光、按钮共用的品牌色，换项目只改这两个
-- 句子长度变了要同步调胶囊定宽（保持 ≈ 句宽 1.8–2 倍）与打字窗口
+## Known pitfalls
+- backdrop-filter blurs only the layers **behind** it: the warm light spots must sit under the capsule (drawn first in the same stacking context),
+  and when the spots are too far from the capsule the frosting looks like a flat white board
+- The light-dark contrast on a bright field is much smaller than on a dark field: the inset light must reach apricot .95 saturation and the backdrop ambient light must recede together,
+  otherwise "the light receding" does not hold; for a dark-field version, switch the stage back to near-black and desaturate the light color, leaving the curves untouched
+- The sound-wave bars breathe continuously (not controlled by g), so the first and last frames differ in height — when used as loop material set the frequency to an integer multiple of 2π/duration
+- Typing progress `floor(p·len + 1e-6)`: that epsilon prevents the last character from not appearing at an integer point due to floating-point error, so do not delete it
+- The WARM / APRICOT variables are the brand colors shared by the inset light, outer bloom, ambient light and button; change only these two when switching projects
+- When the sentence length changes, adjust the capsule's fixed width (keep ≈ 1.8–2× the sentence width) and the typing window in sync
 
-## 参考实现
+## Reference implementation
 demos/interaction/glass-pill-dictation-typing/
-（GlassPillDictationTyping.tsx）
+(GlassPillDictationTyping.tsx)

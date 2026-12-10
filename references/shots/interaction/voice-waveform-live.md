@@ -1,54 +1,54 @@
 ---
 name: voice-waveform-live
-一句话: 录音胶囊实时声纹——64 根细竖条随"说话"起伏，说话时中部高耸、停顿缩成点线，波形从右往左滚动；说→停→说→提交塌缩的完整表演
-适用: 语音输入/AI 助手"正在听你说"的功能镜头；无 UI 内容可展示但需要持续活性撑画面的段落
-时长: 172f（~5.7s：入场 14f + 说 1.4s + 停 0.8s + 说 1.4s + 提交塌缩 / 收进气泡 0.8s + hold 0.7s）
-能量: 中（功能性活性，不是炫技）
+一句话: A live voiceprint in a recording capsule — 64 thin vertical bars rise and fall with "speech", towering in the middle while speaking and shrinking to dotted lines in pauses, the waveform scrolling from right to left; a complete performance of speak → pause → speak → submit-collapse
+适用: A feature shot of voice input / an AI assistant "listening to you"; segments with no UI content to show that still need continuous liveliness to hold the picture
+时长: 172f (~5.7s: entrance 14f + speak 1.4s + pause 0.8s + speak 1.4s + submit collapse / tuck into a bubble 0.8s + hold 0.7s)
+能量: Medium (functional liveliness, not showmanship)
 ---
 
-## 意图
-本卡是**功能性**声纹："正在听你说"的实时回执。命门在因果：
-波形跟"用户说话"跳、是产品功能本身，不是跟 BGM 跳的装饰包装。
-说话时波形高耸、停顿时缩成一排点线、历史向左滚出——观众从波形的起伏读出"它真的在听"，一段 6s+ 的画面全靠这份
-活性撑住，不需要任何别的内容。与 gauge-readout-moves 分工：仪表是
-"报一个数值"的机械仪式，本卡是"持续监听"的生命体征，没有终值。
+## Intent
+This card is a **functional** voiceprint: a live receipt of "listening to you speak". The lifeline is causality:
+the waveform jumps with "the user speaking", as the product feature itself, and is not a decorative wrapper jumping with the BGM.
+The waveform towers while speaking, shrinks into a row of dotted lines in pauses, and the history scrolls out to the left — the viewer reads from the waveform's rise and fall that "it really is listening", and a 6s+ picture relies entirely on this
+liveliness with no other content needed. Division of labor with gauge-readout-moves: a gauge is a mechanical ritual of
+"reporting a value", while this card is the vital sign of "continuous listening", with no final value.
 
-## 动效核心
-- **帧确定的伪随机是命门**：mulberry32 按整数采样点取值 + smoothstep
-  相邻插值（值噪声），无 Math.random——渲染可复现且相邻帧连续
-- 滚动感：第 i 条采样时刻 = f - (N-1-i)·1.6，最右条是"现在"，
-  历史向左流；不是条在平移，是每条在读不同时刻的信号
-- 条高 = 说话包络（梯形 seg 说/停两档 + 音节噪声 0.55+0.45·noise）
-  × 中部空间权重 sin^0.8 × 逐条 jitter（0.35+0.65·noise）；
-  静默钳到 6px 点线
-- 提交：按钮 3f 压缩 scale 1→0.82→1 回弹，波形 12f ease-in 塌缩
-  到 0.06，麦克风呼吸环随包络外扩
-- demo 加了一层实时转写（92px 粗体）：每个词在它那一拍的音节起点由虚到实升起，刚说出的词是强调色、
-  几帧后沉成墨色，停顿时尾光标闪烁；提交时整段转写上移缩小收进强调色消息气泡——
-  "停"从字和波形两处同时读得到，结尾帧是一张完整的对话海报
+## Motion core
+- **Frame-deterministic pseudo-randomness is the lifeline**: mulberry32 takes values at integer sample points + smoothstep
+  interpolation between neighbors (value noise), with no Math.random — renders are reproducible and adjacent frames continuous
+- The scrolling feel: the sampling moment of the i-th bar = f - (N-1-i)·1.6, with the rightmost bar being "now" and the
+  history flowing left; it is not the bars translating, but each bar reading the signal of a different moment
+- Bar height = the speech envelope (a trapezoid seg with speak / pause two levels + syllable noise 0.55+0.45·noise)
+  × the middle spatial weight sin^0.8 × per-bar jitter (0.35+0.65·noise);
+  silence clamped to a 6px dotted line
+- Submit: the button compresses over 3f scale 1→0.82→1 and rebounds, the waveform collapses over 12f ease-in
+  to 0.06, and the microphone's breathing ring expands outward with the envelope
+- The demo adds a layer of live transcription (92px bold): each word rises from faint to solid at the syllable start of its beat,
+  the word just spoken is in the accent color and a few frames later settles to ink, with a trailing cursor blinking in pauses; on submit the whole transcript moves up, shrinks and tucks into an accent-color message bubble —
+  the "pause" can be read from both the text and the waveform at once, and the end frame is a complete conversation poster
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 条数/间隙 | 64 条，gap 5px（1240px 宽胶囊，声纹区 ≈820px） | 少于 40 条读作均衡器；密过 90 条单条读不出起伏 |
-| 滚动速率 | 1.6 帧/采样点 | 快了历史刷太快像故障；慢了"滚动感"消失变成原地抖 |
-| 说停包络 | seg 梯形 rise 5f / fall 7f；demo 说 15–57f、停 80–124f | 停顿段必须真的塌成点线——没有"停"的对比，"说"就不成立 |
-| 音节噪声 | 0.55+0.45·noiseAt(t/4.5) | 去掉音节层波形是平滑山丘，读不出"一句话的顿挫" |
-| 中部权重 | sin^0.8 空间包络 | 无权重全场等高像均衡器；指数 >1.5 中间独秀像单根跳 |
-| 静默钳位 | max 6px 点线（点线用中性弱色，说话条用强调色渐变） | 钳 0 波形消失读作断线；点线是"在听但你没说" |
-| 提交塌缩 | 12f ease-in 到 0.06 + 按钮压缩回弹 3f | 塌缩是"这段话被收走了"；淡出读不出提交语义 |
-| 转写节奏 | 词出现帧 = 该词音节起点（包络 rise 段内），8f 由虚到实 | 词比波形早出读作字幕先于声音；晚 10f 以上读作延迟识别 |
-| 收进气泡 | 22f EASE.swift 上移 + 缩到 0.72，气泡底 / 白字 10f 跟进 | 只淡出转写读不出"发出去了" |
+| Bar count / gap | 64 bars, gap 5px (a 1240px-wide capsule, the voiceprint area ≈820px) | Fewer than 40 bars reads as an equalizer; denser than 90 bars and individual bars' rise and fall cannot be read |
+| Scroll rate | 1.6 frames per sample point | Faster and the history flushes by too fast like a glitch; slower and the "scrolling feel" disappears into jittering in place |
+| Speak / pause envelope | seg trapezoid rise 5f / fall 7f; demo speak 15–57f, pause 80–124f | The pause segment must truly collapse into dotted lines — without the contrast of a "pause", the "speech" does not stand |
+| Syllable noise | 0.55+0.45·noiseAt(t/4.5) | Without the syllable layer the waveform is a smooth hill and the "cadence of a sentence" cannot be read |
+| Middle weight | sin^0.8 spatial envelope | With no weight the whole field is equal height like an equalizer; an exponent >1.5 leaves the middle alone like a single bar jumping |
+| Silence clamp | max 6px dotted line (dotted lines in a neutral faint color, speaking bars in an accent gradient) | Clamping to 0 makes the waveform vanish and reads as a broken line; the dotted line is "listening but you're not speaking" |
+| Submit collapse | 12f ease-in to 0.06 + button compression rebound 3f | The collapse is "this speech has been taken away"; a fade-out cannot read the submit semantics |
+| Transcript rhythm | a word's appearance frame = that word's syllable start (inside the envelope rise segment), faint to solid in 8f | A word appearing before the waveform reads as subtitles ahead of the sound; later by 10f or more reads as delayed recognition |
+| Tucking into the bubble | 22f EASE.swift moving up + shrinking to 0.72, the bubble background / white text following 10f later | Only fading out the transcript cannot read "it was sent" |
 
-## 已知坑
-- demo 在 video-shotcraft 语音口述分镜（"Shotcraft is listening"）的暖色亮场上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- **有音轨时波形必须跟人声走**：片子若配了真旁白/人声，包络的说停段要对齐音轨的说停，错位一秒就穿帮；无人声配乐片才可用纯合成包络
-- demo 是亮场暖白实底胶囊（顶部 1.5px 内高光 + 两层落地影）；暗场片子换成 1.5px 渐变边玻璃胶囊即可，声纹参数不变
-- 麦克风已是 SVG 线性图标（早期 emoji + grayscale 占位已换掉），实战按品牌图标库替换即可
-- 声音：本卡画面就是"声音的形状"，配人声最顺；提交钮一声轻 pop + 塌缩配短促下滑音
+## Known pitfalls
+- The demo was tuned on the warm bright field of video-shotcraft's voice-dictated storyboard ("Shotcraft is listening") — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- **With an audio track the waveform must follow the human voice**: if the film carries a real voiceover / human voice, the envelope's speak and pause segments must align with the track's speech and pauses, and a one-second mismatch gives itself away; only films with a music score and no human voice can use a purely synthetic envelope
+- The demo is a bright-field warm-white solid capsule (a 1.5px inner highlight at the top + two layers of landing shadow); for a dark-field film swap in a glass capsule with a 1.5px gradient edge, leaving the voiceprint parameters unchanged
+- The microphone is already an SVG line icon (the early emoji + grayscale placeholder has been replaced), and in real use just swap in the brand icon library
+- Sound: this card's picture is "the shape of sound", so pairing it with a human voice is smoothest; the submit button gets one light pop + a short descending slide tone for the collapse
 
-## 参考实现
+## Reference implementation
 demos/interaction/voice-waveform-live/
-（VoiceWaveformLive.tsx）
-原片出处：raycast-teams 19.5–26.0s
+(VoiceWaveformLive.tsx)
+Source in the original film: raycast-teams 19.5–26.0s
