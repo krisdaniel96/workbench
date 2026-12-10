@@ -1,66 +1,66 @@
 ---
 name: beat-step-list-theme-cycle
-一句话: 三通道节拍器——深色场形容词列表逐拍上移一行，视口中央固定胶囊"接住"下一个词并换色，整场底色同拍跟换；行、色、场三通道锁死同一拍点
-适用: "同一产品多种气质/多主题展示"段落（modern/playful/expressive 式形容词连打）；全片节奏最密的一段；音乐段对拍
-时长: 铺垫 30f + 每拍 18f × 拍数 + 收尾 hold；4 拍约 4.7s（demo 140f）
-能量: 高（0.6s 一拍三通道齐跳，密度型高能）
+一句话: A three-channel metronome — on a dark field an adjective list steps up one row per beat, a fixed capsule at the viewport center "catches" the next word and changes color, and the whole field's background changes on the same beat; the row, color and field channels are locked to the same beat
+适用: "One product, many moods / themes" segments (a rapid-fire run of adjectives like modern/playful/expressive); the densest-rhythm segment of the whole film; music segments synced to the beat
+时长: 30f lead-in + 18f per beat × number of beats + closing hold; 4 beats ≈4.7s (demo 140f)
+能量: High (every 0.6s one beat with three channels jumping together — a density-type high energy)
 标签: typography
 ---
 
-## 意图
-换一次主题色是功能演示；0.6 秒换一次、连换三次、每次"选中行+胶囊色
-+全场底色"三件事同帧齐跳——就成了节拍器。用最便宜的变量切换做出
-全片最高的节奏密度。命门有二：一是**三通道必须锁同一拍点**，任何
-一通道慢半拍，"齐跳"退化成三个各自为政的动画；二是**跳与滑的分界**
-——跳变只占拍头 6f，其余 12f 完全静置，拍点要"跳"不要"滑"，
-匀速滚动的列表就只是列表。
+## Intent
+Changing a theme color once is a feature demo; changing it every 0.6 seconds, three times in a row, with "the selected row + capsule color
++ the whole field's background" all jumping on the same frame — that becomes a metronome. It uses the cheapest variable switch to make
+the highest rhythm density of the whole film. There are two lifelines: first, **the three channels must be locked to the same beat**: if any
+channel is half a beat slow, the "jump together" degrades into three animations each doing their own thing; second, **the line between jump and slide**
+— the jump takes only the first 6f of the beat and the remaining 12f are fully still: the beat wants "jump" and not "slide", and
+a list scrolling at constant speed is just a list.
 
-## 动效核心
-- 胶囊固定在视口中央行**不动**，列表 translateY 逐拍步进——视觉上
-  读作"胶囊跳到下一行接住新词"，实际动的是世界不是胶囊
-- 拍长 18f（0.6s @30fps ≈ 100BPM），跳变窗仅拍头 6f：
-  `snap(t) = 1-(1-x)^3.2`（陡 ease-out），其余帧静置
-- 三通道同源驱动：同一个 tInBeat 同时喂列表位移、胶囊/底色
-  rgb 逐通道 cross-mix、胶囊 squash——一个时钟，不许各挂各的曲线
-- 主题表逐拍换对（demo「Make it modern → playful → expressive → BOLD → yours.」：
-  骨白/深浓缩→橘/深梅→鸢尾紫/深靛→薄荷/深青→向日葵黄/深海军蓝），胶囊色与
-  底色是配好的深浅对，不是独立随机色；每个主题还带一套选中词字体（无衬线 / 圆体 /
-  衬线斜体 / 全大写 Futura），同拍换——换肤读作"多种气质"而不只是换色
-- 胶囊 = 透镜：胶囊外是统一暗白列表，胶囊里是同一列表的裁切副本（深色字 + 主题字体），
-  词越过胶囊边缘那一刻才换色换体；胶囊宽度 = 选中词实测字宽 + 边距，跟同一个 tInBeat 插值
-- 胶囊落位 squash：竖向 1.14→0.96→1、横向反相 0.97→1.01→1，随拍头 6f 走完；接住瞬间
-  胶囊提亮 + 同色辉光涨一下（指数 ~3f 收回）
-- 非选中词按离视口中心的行距衰减（相邻行 42% 白、每远一行 −15%，字号微缩、远行虚化）；
-  上下底色渐变羽化收视口——羽化色必须跟 bgColor 实时同步，写死颜色换场时穿帮
-- 元素层回声（可选）：角落主题计数 03/05、色票行挂同一个整数拍换态，不加任何整画面冲击
-- 开拍前 30f 静置铺垫——先让观众看清"这是个列表"，再开始打拍
+## Motion core
+- The capsule stays **fixed** on the viewport's center row and the list translateY steps once per beat — visually this
+  reads as "the capsule jumps to the next row to catch the new word", while what actually moves is the world and not the capsule
+- Beat length 18f (0.6s @30fps ≈ 100BPM), and the jump window is only the first 6f of the beat:
+  `snap(t) = 1-(1-x)^3.2` (a steep ease-out), and the remaining frames are still
+- The three channels are driven from one source: the same tInBeat feeds the list displacement, the capsule / background
+  rgb per-channel cross-mix and the capsule squash — one clock, and no hanging separate curves
+- The theme table swaps pairs beat by beat (demo "Make it modern → playful → expressive → BOLD → yours.":
+  bone white / dark espresso → orange / dark plum → iris purple / dark indigo → mint / dark teal → sunflower yellow / dark navy), and the capsule color and
+  background are a matched light-dark pair, not independent random colors; each theme also brings a font for the selected word (sans-serif / rounded /
+  serif italic / all-caps Futura), changing on the same beat — the reskin reads as "many moods" and not just a color change
+- Capsule = lens: outside the capsule is the uniform dim-white list, and inside the capsule is a cropped copy of the same list (dark text + theme font),
+  and a word changes color and typeface only the moment it crosses the capsule edge; the capsule width = the measured text width of the selected word + padding, interpolated by the same tInBeat
+- Capsule landing squash: vertical 1.14→0.96→1, horizontal inverse 0.97→1.01→1, completed over the first 6f of the beat; at the instant of catching,
+  the capsule brightens + a same-color glow swells (an exponential ~3f recovery)
+- Unselected words attenuate by row distance from the viewport center (adjacent rows 42% white, each farther row −15%, the font size shrinking slightly and the far rows blurred);
+  the top and bottom background gradient feathers close the viewport — the feather color must stay synced with bgColor in real time, and a hard-coded color gives itself away at a field change
+- Element-layer echo (optional): the corner theme counter 03/05 and the swatch row switch state on the same integer beat, with no whole-picture shock added
+- A 30f still lead-in before the first beat — first let the viewer see "this is a list", then start hitting beats
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 拍长 | 18f（BEAT_LEN，改它即改 BPM 对音轨） | <12f 观众来不及读词只见闪色；>26f 拍感散成逐个展示 |
-| 跳变窗 | 拍头 6f，ease-out 指数 3.2 | 窗 >10f 或缓曲线，"跳"变"滑"，节拍器塌成滚动列表 |
-| 拍数 | 3–4 拍 | 5+ 拍观众适应了节奏开始走神；1–2 拍立不起"节拍器"人设 |
-| squash | 竖 1.14→0.96→1 / 横反相 0.97→1.01→1 | 去掉它胶囊像贴图换色；>1.2 弹跳抢了换色的戏 |
-| 底色跨度 | 相邻主题底色须同明度不同色相（都深色） | 明度跳变（深→浅）会读作闪屏而非换肤 |
-| 铺垫/收尾 | 前 30f 静置；末拍后 hold ≥30f | 没铺垫第一拍读作 bug；末拍即切没有"停在最终色"的确认 |
+| Beat length | 18f (BEAT_LEN; changing it changes the BPM to match the audio track) | <12f and the viewer has no time to read the word and only sees color flashes; >26f and the beat feel scatters into showing items one by one |
+| Jump window | first 6f of the beat, ease-out exponent 3.2 | A window >10f or a gentle curve turns "jump" into "slide" and the metronome collapses into a scrolling list |
+| Number of beats | 3–4 beats | At 5+ beats the viewer adapts to the rhythm and starts to drift; at 1–2 beats the "metronome" persona does not stand up |
+| squash | vertical 1.14→0.96→1 / horizontal inverse 0.97→1.01→1 | Without it the capsule looks like a decal changing color; >1.2 and the bounce steals the color change's scene |
+| Background span | adjacent theme backgrounds must have the same lightness and different hue (all dark) | A lightness jump (dark → light) reads as a screen flash and not a reskin |
+| Lead-in / close | first 30f still; hold ≥30f after the last beat | Without the lead-in the first beat reads as a bug; cutting right at the last beat gives no confirmation of "stopping on the final color" |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 theme-switch-moves 分工：那卡是单次换肤的仪式（扫场/涟漪，换一次
-  讲一次故事），本卡是连续多次换肤当节拍用——讲"深色模式功能"用那卡，
-  讲"多气质/多主题体量"用本卡
-- **声音强依赖**：拍点对齐鼓点（换 BEAT_LEN 对 BPM），无声版三通道
-  齐跳读作界面抽风
-- 词表长度 ≥ 拍数+2——列表底部要留未选中的词垫着，最后一拍就停在
-  列表末行会露出"下面没了"
-- 选中态别用"整数拍判定反白"：跳变 6f 里新词还在胶囊下方就先变黑，读作穿帮。
-  demo 用胶囊透镜（裁切副本）——字色 / 字体由几何边界决定，颜色仍跟 tInBeat 小数走
-- 胶囊宽度按选中词实测字宽写死（换字体 / 字号要重量），否则字贴边或胶囊半空
-- 主题字体用系统栈：Chrome 不认 `ui-rounded`，圆体走 Arial Rounded MT Bold，缺字体回落无衬线
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- Division of labor with theme-switch-moves: that card is the ritual of a single reskin (a sweep / ripple, one change telling one story),
+  while this card uses several consecutive reskins as a beat — use that card to tell the "dark-mode feature" story,
+  and use this card to tell the "many moods / many themes in volume" story
+- **Strongly sound-dependent**: the beats align to the drum hits (change BEAT_LEN to match the BPM), and in the silent version the three-channel
+  jump reads as a glitching interface
+- Word-list length ≥ number of beats + 2 — leave unselected words at the bottom of the list as padding, or stopping on
+  the last row of the list on the final beat shows "nothing below"
+- Do not use an "integer-beat decision to invert" for the selected state: within the 6f jump the new word turns black while still below the capsule, which gives itself away.
+  The demo uses the capsule lens (a cropped copy) — the text color / font is decided by the geometric boundary, and the color still follows the fractional tInBeat
+- The capsule width is hard-coded from the measured text width of the selected word (re-measure when changing font / size), otherwise the text touches the edge or the capsule is half empty
+- Use a system stack for the theme fonts: Chrome does not recognize `ui-rounded`, so the rounded face goes through Arial Rounded MT Bold, and a missing font falls back to sans-serif
 
-## 参考实现
+## Reference implementation
 demos/rhythm/beat-step-list-theme-cycle/
-（BeatStepListThemeCycle.tsx）
-原片出处：bear-app 22.3–24.6s
+(BeatStepListThemeCycle.tsx)
+Source in the original film: bear-app 22.3–24.6s

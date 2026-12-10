@@ -1,38 +1,38 @@
 ---
 name: rhythm-interrupt-moves
-一句话: 打断节奏——jump-cut-punch-in 三级跳切推近：同构图三次无补间硬跳放大，逐级逼近目标
-适用: 用"打断连续性"本身当节奏器：顿挫推近（A）；与 beat-cut-moves（切点排布）互补
+一句话: Rhythm interruption — jump-cut-punch-in, a three-level jump-cut push-in: the same composition hard-jumps in scale three times with no tween, closing in on the target step by step
+适用: Using "interrupting continuity" itself as the rhythm device: a halting push-in (A); complementary to beat-cut-moves (cut-point layout)
 时长: A 135f ≈4.5s
-能量: A 中
+能量: A medium
 ---
 
-## 意图
-库内节奏卡管的都是"怎么切、切多密"；本卡管**怎么断**——观众预期
-连续，你偏打断，打断方式即表达：A 是空间断——同构图三次无补间跳大
-（1x→1.6x→2.6x），戈达尔跳切的顿挫，比连续推近更有"看这里、再近点、
-就是它"的指令感。适合强制聚焦指标。
+## Intent
+The library's rhythm cards all cover "how to cut and how densely"; this card covers **how to break** — the viewer expects
+continuity, you interrupt it instead, and the way of interrupting is the expression: A is a spatial break — the same composition jumps up in scale three times with no tween
+(1x→1.6x→2.6x), the halt of a Godard jump cut, with more of an instruction feel of "look here, closer, that's it" than a continuous push-in.
+It suits forcing focus on a metric.
 
-## 选型
-| 式 | 做法 | 适用 |
+## Style selection
+| Style | Method | Use |
 |----|------|------|
-| A jump-cut-punch-in | transform-origin 钉目标中心，三档 scale 阶梯跳变（零补间），每跳 2f 加深脉冲当 tick | 逐级逼近核心指标；纪录片式盯住 |
+| A jump-cut-punch-in | transform-origin pinned to the target center, three scale steps jumping with zero tween, and every jump adds a 2f deepening pulse as a tick | Closing in on the core metric step by step; documentary-style staring |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 跳挡 | 1.0→1.6→2.6，各 hold ≥35f | 挡差 <1.5× 读作画面抖了一下 |
-| A tick | 跳变帧起 2f brightness 0.92 全画面脉冲 | 无 tick 的跳切读作丢帧 |
-| 收尾 | 末挡 ≥45f 真静止 | 打断系事后 hold 从重给 |
+| A jump steps | 1.0→1.6→2.6, each hold ≥35f | A step difference <1.5× reads as the picture shaking once |
+| A tick | from the jump frame a 2f brightness 0.92 full-picture pulse | A jump cut without a tick reads as a dropped frame |
+| Close | the last step ≥45f of true stillness | For interruption-type cards the hold afterward is re-given heavier |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 speed-ramp-freeze 都动"时间轴"，同一镜头只能有一个时间
-  操纵者
-- 三挡构图必须同 origin（钉死目标中心）——每挡重新构图就是
-  三个镜头，不是跳切
-- 声音强依赖：每跳一声 tick（sound-design §4.5）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- Like speed-ramp-freeze it manipulates the "time axis", and one shot can have only one time
+  manipulator
+- The three steps' compositions must share the same origin (pin the target center) — recomposing at every step makes
+  three shots, not a jump cut
+- Strongly sound-dependent: one tick per jump (sound-design §4.5)
 
-## 参考实现
+## Reference implementation
 demos/rhythm/rhythm-interrupt-moves/
-（JumpCutPunchIn.tsx）
+(JumpCutPunchIn.tsx)

@@ -1,38 +1,38 @@
 ---
 name: trailer-grammar-moves
-一句话: 预告片语法一式——trailer-bumper 前置速剪钩子：三镜 9f 速剪 + 黑场静默一拍，再开场标题
-适用: 预告片的开场钩子（cold open）：正片前先塞三个最抓眼的镜头，再静默一拍正式开场
-时长: A ~4.7s（140f）
-能量: A 高
+一句话: Trailer grammar, style one — trailer-bumper, a front-loaded speed-cut hook: three shots at 9f each in a speed cut + a beat of black-screen silence, then the opening title
+适用: The opening hook (cold open) of a trailer: cram in the three most eye-catching shots before the main feature, then a beat of silence before the formal opening
+时长: A ~4.7s (140f)
+能量: A high
 标签: opening、transition
 ---
 
-## 意图
-库内节奏卡各管一段：beat-cut 管切点排布、rhythm-interrupt 管打断。
-本卡管**预告片的结构性时刻**——不是某个
-镜头怎么动，是整片的关节怎么接：A 是开场钩——正片前 0.9 秒塞
-三个最抓眼镜头速剪 + 黑场静默一拍再开场，预告片的"预告"。
+## Intent
+The library's rhythm cards each cover one stretch: beat-cut covers cut-point layout and rhythm-interrupt covers interruption.
+This card covers the **structural moments of a trailer** — not how some
+shot moves, but how the joints of the whole film connect: A is the opening hook — before the main feature, cram 0.9 seconds with
+the three most eye-catching shots in a speed cut + a beat of black-screen silence and then the opening, the "preview" in a trailer.
 
-## 式选型
-| 式 | 做法 | 适用 |
+## Style selection
+| Style | Method | Use |
 |----|------|------|
-| A trailer-bumper | 三镜头各 9f 等长硬切（0/9/18），每镜内部 scale 1→1.04 微推保活；27–33f 纯黑静默，33f 起标题 16f 淡入 + 44px out-cubic 微升（demo 标题是 video-shotcraft 字标 + 品牌 tagline） | 正片开场前的钩子；cold open |
+| A trailer-bumper | Three shots each of equal length 9f hard-cut (0/9/18), with a scale 1→1.04 micro-push inside each shot to keep it alive; 27–33f pure-black silence, and from 33f the title fades in over 16f + a 44px out-cubic slight rise (the demo title is the video-shotcraft wordmark + the brand tagline) | The hook before the main feature's opening; cold open |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 速剪 | 三镜等长 9f，零过渡；镜头 3 对焦中列 Top pages 卡放大 2.2x 怼脸特写（CSS zoom，字不糊） | 节拍感靠等长；三镜构图必须明显不同 |
-| A 微推 | 每镜内部 scale 1→1.04 线性 | 静帧三连读作幻灯片——命门 |
-| A 黑场 | 27–33f 纯黑 #000 空 div，6f | 黑场里放任何东西都毁掉"静默一拍" |
-| 收尾 | A 静止 77f（≥40f） | 字距收拢完（63f）后整帧冻结，真静止 |
+| A speed cut | Three shots of equal length 9f, zero transition; shot 3 focuses on the center column's Top pages card enlarged 2.2x as an in-your-face close-up (CSS zoom, text not blurred) | The beat feel comes from equal length; the three shots' compositions must be clearly different |
+| A micro-push | Inside each shot scale 1→1.04 linear | Three still frames in a row read as a slideshow — the lifeline |
+| A black screen | 27–33f pure black #000 empty div, 6f | Putting anything in the black screen ruins the "beat of silence" |
+| Close | A stays still 77f (≥40f) | After the letter-spacing finishes tightening (63f) the whole frame freezes, true stillness |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- A 黑场必须纯黑无物（drop-blackout 判例同族）——黑场是喘息，
-  不是又一张字卡
-- A 三连切每切一声打点、黑场全消音（sound-design §4.5）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- A's black screen must be pure black with nothing in it (the same family as the drop-blackout precedent) — the black screen is a breath,
+  not another text card
+- A's triple cut has a tick on every cut and the black screen is fully muted (sound-design §4.5)
 
-## 参考实现
+## Reference implementation
 demos/rhythm/trailer-grammar-moves/
-（TrailerBumper.tsx）
+(TrailerBumper.tsx)

@@ -1,44 +1,44 @@
 ---
 name: speed-ramp-freeze
-一句话: 帧号非线性 remap 的节奏手法——定格标注（流动→定格圈注→解冻）
-适用: 卡片流/长横移中把一个重点"停下给人看"；教学解说、评审语境
-时长: 定格标注全程 158f（≈5.3s，定格段 67f ≥45f）
-能量: 中高（速度反差本身即energy beat）
+一句话: A rhythm technique based on a nonlinear remap of the frame number — freeze annotation (flow → freeze with a circled mark → unfreeze)
+适用: Within a card flow / long traverse, "stopping" one key point for people to look at; tutorial explanation, review contexts
+时长: Freeze annotation 158f in total (≈5.3s, freeze segment 67f ≥45f)
+能量: Medium-high (the speed contrast itself is an energy beat)
 ---
 
-## 意图
-匀速流读作 PPT（R2），全程快流观众抓不住重点（R3）。定格标注在一条
-运动里干脆停下来——马克笔圈出重点再走。技术根是帧号 remap（斜率即速率），
-语义是"停课划重点"。
+## Intent
+A constant-speed flow reads as a PPT (R2), and a fast flow throughout leaves the viewer unable to grasp the key point (R3). Freeze annotation simply stops within
+one move — a marker circles the key point, then it moves on. The technical root is a frame-number remap (the slope is the rate),
+and the semantics are "stop the class and underline the key point".
 
-## 动效核心
-- 源动画匀速，输出帧对源帧做非线性 remap（斜率即速率）：流动段斜率 1（26px/源帧）→
-  定格段斜率 0 → 解冻段 smootherstep；**blur 联动速率**——按 remap 后的实际速度给方向性
-  模糊（Polish SpeedBlur，|v|<8px/f 不挂滤镜），定格段裸渲；CameraMotionBlur 多重采样会给
-  页面纹理染色，本卡不用
-- 定格段斜率 =0（瞬时切换，无缓入——定格要干脆）；定格那一帧给"按下暂停"的
-  信号：快门白闪 3f、整帧取景框四角弹入、时间码从 LIVE 走字切到 PAUSED 并停住；
-  强调色马克笔超椭圆一笔圈 10f 描边（stroke-dashoffset，1.08 圈、收笔不闭合）圈住目标 +
-  箭杆 6f + 箭头 3f 点题，feTurbulence（scale≈6）给手绘抖动，再接一行 68px 粗体批注 +
-  手绘下划线 + 署名；解冻段 smootherstep（ease-in 起步）22f 走完一张卡、
-  平均斜率 >1 补偿时长，墨迹 8f 淡出，但在目标卡角留一枚评论图钉随卡离场
-- 目标卡对位屏中并被"拾起"（抬高 + 放大 3–5% + 阴影加深），其余卡退暗 / 去饱和；
-  卡宽 600px 时 2x 卡片纹理是向下采样，任选一张都锐利（凝视/圈注对象必须锐利、居中）
+## Motion core
+- The source animation is constant speed, and the output frame is a nonlinear remap of the source frame (the slope is the rate): flow segment slope 1 (26px/source frame) →
+  freeze segment slope 0 → unfreeze segment smootherstep; **blur is linked to the rate** — a directional blur is applied by the actual speed after the remap
+  (Polish SpeedBlur, no filter mounted when |v|<8px/f), and the freeze segment is rendered bare; CameraMotionBlur's multi-sampling
+  tints the page texture, so this card does not use it
+- The freeze segment slope =0 (an instant switch with no ease-in — a freeze must be crisp); on the freeze frame itself give a "pause pressed"
+  signal: a 3f shutter white flash, the four corners of a full-frame viewfinder popping in, and the timecode switching from running LIVE to PAUSED and stopping;
+  an accent-color marker supershape ellipse circled in one stroke with a 10f outline (stroke-dashoffset, 1.08 turns, the end of the stroke not closed) around the target +
+  an arrow shaft 6f + an arrowhead 3f making the point, feTurbulence (scale≈6) giving a hand-drawn jitter, then a line of 68px bold annotation +
+  a hand-drawn underline + a signature; the unfreeze segment smootherstep (ease-in start) covers one card in 22f,
+  with an average slope >1 to compensate the duration, the ink fading out over 8f, but leaving a comment pin on the target card's corner that leaves with the card
+- The target card aligns at the screen center and is "picked up" (raised + enlarged 3–5% + a deeper shadow), while the other cards dim / desaturate;
+  at a 600px card width the 2x card texture is downsampled, so any one stays sharp (the object being gazed at / circled must be sharp and centered)
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 定格时长 | ≥45f | 短了凝视不成立（R3 宁慢勿快） |
-| 解冻补偿 | smootherstep 22f 走完一张卡（平均斜率 >1） | 解冻太慢全片拖沓；不补偿则定格吃掉的时间读作冷场 |
-| 圈注描边 | 10f 划完 + 抖动 scale 6 | 太慢像加载动画；无抖动像机械标注 |
-| 暂停信号 | 快门白闪 3f + 取景框四角 + 时间码 PAUSED | 无信号时观众分不清"定格"和"卡顿" |
+| Freeze duration | ≥45f | Too short and the gaze does not hold (R3: better slow than fast) |
+| Unfreeze compensation | smootherstep covers one card in 22f (average slope >1) | An unfreeze that is too slow drags the whole film; without compensation the time the freeze ate reads as dead air |
+| Circling stroke | drawn in 10f + jitter scale 6 | Too slow looks like a loading animation; without jitter it looks like a mechanical annotation |
+| Pause signal | 3f shutter white flash + viewfinder four corners + timecode PAUSED | Without a signal the viewer cannot tell a "freeze" from a "stutter" |
 
-## 已知坑
-- SFX 钉帧跟**输出帧**不跟源帧（画面动作在输出时间轴上发生）；
-  拟音槽位：定格配马克笔沙沙声（S4），本卡转正时未配、实战补
-- 定格标注一支 30s 片 ≤2 次（克制原则）
-- 参数经占位素材调校转正，非实战定稿，首次实战后回验
+## Known pitfalls
+- SFX pin frames follow the **output frame** and not the source frame (the picture's action happens on the output timeline);
+  foley slot: the freeze gets a marker scribble sound (S4), which was not provided when this card was promoted and is to be added in real use
+- A freeze annotation ≤2 times in a 30s film (the restraint principle)
+- The parameters were promoted after tuning on placeholder material and are not final for real use; re-verify after the first real use
 
-## 参考实现
+## Reference implementation
 demos/rhythm/speed-ramp-freeze/
-（FreezeAnnotateReal.tsx）
+(FreezeAnnotateReal.tsx)

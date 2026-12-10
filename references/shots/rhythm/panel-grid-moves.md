@@ -1,43 +1,43 @@
 ---
 name: panel-grid-moves
-一句话: 分格节奏——comic-panel-split 漫画斜格劈出同一主体的三个机位，咔咔咔三格定格后末格斜边吃屏成海报
-适用: 把"格子"当节奏器：同主体多机位定格并列，逐格踩拍劈出；吃拍点
-时长: 156f ≈5.2s（全屏侧拍 20f + 三刀分格定格 + 吃屏 + 海报 hold）
-能量: 中高
+一句话: Panel rhythm — comic-panel-split: comic diagonal panels cut out three camera positions of the same subject, with three panels freezing in "clack-clack-clack" and the last panel's slanted edge swallowing the screen into a poster
+适用: Treating the "panel" as a rhythm device: multiple camera positions of one subject freeze side by side and are cut out one by one on the beat; takes beat points
+时长: 156f ≈5.2s (20f full-screen side shot + three-cut panel freeze + screen swallow + poster hold)
+能量: Medium-high
 标签: ui-entrance
 ---
 
-## 意图
-与 wall-reveal-moves 的区别是本卡的定位锚：那是"整墙怎么入场"
-（一次性揭示），这是"格子怎么当节奏器"——分格发生在节拍上，格变即鼓点。
-A 是并：画面被三刀斜缝咔咔劈开，同一产品三种机位同时定格，
-停一拍后末格斜边扫过吃掉全屏——Scott Pilgrim 的分屏语言。
-适合单品多视角（demo：一支刻着 video-shotcraft 的定焦镜头，三格旁白框按
-「Shot 01 / 02 / 03」编号，吃屏后落成「Craft the shot.」海报）。
+## Intent
+The difference from wall-reveal-moves is this card's positioning anchor: that one is "how the whole wall enters"
+(a one-time reveal), while this one is "how panels act as a rhythm device" — the paneling happens on the beat, and a panel change is a drumbeat.
+A is the combine: the picture is split open by three diagonal seams in "clack-clack-clack", the same product freezes in three camera positions simultaneously,
+and after a beat the last panel's slanted edge sweeps across and swallows the full screen — the split-screen language of Scott Pilgrim.
+It suits a single product from multiple angles (demo: a prime lens engraved with video-shotcraft, with the three panels' caption boxes numbered
+"Shot 01 / 02 / 03", and after the screen swallow it lands as the "Craft the shot." poster).
 
-## 选型
-| 式 | 做法 | 适用 |
+## Style selection
+| Style | Method | Use |
 |----|------|------|
-| A comic-panel-split | 全屏 3/4 侧拍 20f → 三刀 12° 斜缝每 4f 一刀从上往下劈出，对应格硬切弹入（5f scale 1.07→1 + 白闪）；三格 = 同一主体的全身 / 局部特写 / 微距；定格 29f 靠主体自身动作保活；末格 2f 反向回拉 + 14f 扫屏吃掉全屏成海报 | 同一主体多视角并列；漫画感段落 |
+| A comic-panel-split | A full-screen 3/4 side shot for 20f → three 12° diagonal seams, one every 4f, cut out from top to bottom, and the matching panel hard-cut pops in (5f scale 1.07→1 + a white flash); the three panels = the same subject's full body / a detail close-up / a macro; the 29f freeze is kept alive by the subject's own motion; the last panel pulls back in reverse over 2f + a 14f sweep swallows the full screen into a poster | Several views of the same subject side by side; comic-feel segments |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| A 斜缝 | SVG 双线：墨边 + 奶油纸芯（总宽 18px），12° 斜角，每刀 3f 从上往下画出 | 斜缝纸芯是漫画感命门；直缝读作分屏工具 |
-| A 保活 | 定格期主体自己在动：对焦环转 26°、光圈叶片收拢、全身格极缓推近 | 三格全静读作截图拼贴；"镜头在工作"比缓推更有内容 |
-| A 旁白框 | 奶油底 + 4px 墨描边 + 7px 硬投影，-2° 歪斜盖章弹入，活在格子里随格被盖掉 | 漫画语言的第二个锚点；浮在格子上方会穿帮 |
-| 收尾 | 最后一行字揭示完后 ~50f 海报 hold（只留 1.5% 极缓推近） | R1；摘罩帧与吞屏终值逐像素对齐防跳变 |
+| A diagonal seam | SVG double line: ink edge + cream paper core (18px total width), 12° slant, each cut drawn from top to bottom in 3f | The diagonal seam's paper core is the comic-feel lifeline; a straight seam reads as a split-screen tool |
+| A keep-alive | During the freeze the subject itself moves: the focus ring turns 26°, the aperture blades close, the full-body panel pushes very slowly | Three fully static panels read as a screenshot collage; "the lens is working" carries more content than a slow push |
+| A caption box | Cream base + 4px ink outline + 7px hard drop shadow, stamped in at a −2° tilt with a pop, living inside the panel and being covered along with the panel | The comic language's second anchor; floating above the panel gives itself away |
+| Close | After the last line of text finishes revealing, a ~50f poster hold (only a 1.5% very slow push left) | R1; the frame where the mask is removed aligns pixel for pixel with the swallow's final value to prevent a jump |
 
-## 已知坑
-- demo 在虚构内容（矢量镜头）上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 三格必须是**同一主体的不同机位**——三格塞不同内容读作 bento
-  排版不是漫画分格，语义就散了
-- 吃拍点、声音强依赖：逐格咔咔三声（sound-design §4.5）；不踩拍的分格只是布局动画
-- 主体用 SVG 矢量画（或高分辨率素材）：三格机位最高放大 2.45x，
-  位图截图放大会糊（Q2）
-- 同片分格系 ≤1 段——格子语言辨识度太强，两段就撞
+## Known pitfalls
+- The demo was tuned on fictional content (a vector lens) — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- The three panels must be **different camera positions of the same subject** — stuffing three panels with different content reads as a bento
+  layout and not comic paneling, and the semantics fall apart
+- Takes beat points, strongly sound-dependent: three "clacks", one per panel (sound-design §4.5); paneling that does not land on beats is just a layout animation
+- Draw the subject as SVG vector (or use high-resolution material): the three panels' camera positions enlarge up to 2.45x,
+  and a bitmap screenshot blurs when enlarged (Q2)
+- Paneling segments in the same film ≤1 — the panel language is too recognizable, and two segments collide
 
-## 参考实现
+## Reference implementation
 demos/rhythm/panel-grid-moves/
-（ComicPanelSplit.tsx）
+(ComicPanelSplit.tsx)
