@@ -1,63 +1,63 @@
 ---
 name: assemble-then-type-flyin
-一句话: 空的暗底网格上，无文字的组件骨架先从四面八方飞入贴合；随后各处文字逐字从 3D 空间旋转着飞来落位，先大标题后小标注，全部落位后页面成形
-适用: 页面/海报"自己长出来"的开场；排版类产品的能力展示；从骨架到成稿的两段式叙事
-时长: 约5.6s（168f@30fps）
-能量: 中高（骨架段稀疏、文字段密集，能量单调上升到收尾）
+一句话: On an empty dark grid, text-free component skeletons first fly in from all directions and snap together; then the text flies in letter by letter, rotating through 3D space, and lands in place — big titles first, then small annotations — and once everything has landed the page takes shape
+适用: An opening where a page / poster "grows by itself"; capability showcases of layout products; a two-stage narrative from skeleton to finished draft
+时长: About 5.6s (168f@30fps)
+能量: Medium-high (a sparse skeleton segment and a dense text segment, with energy rising monotonically to the close)
 ---
 
-## 意图
-把"页面生成"拆成两个语义清楚的阶段：先立骨架（框、卡片、分隔线、
-色块，全部无字），再填文字。文字用逐字 3D 旋转落位，是因为骨架段
-只有平面位移——两段的运动维度必须不同，否则观众读不出"这是第二步"。
+## Intent
+Split "page generation" into two semantically clear stages: first set up the skeleton (frames, cards, dividers,
+color blocks, all text-free), then fill in the text. The text uses letter-by-letter 3D rotating landings because the skeleton segment
+has only planar displacement — the two segments' motion dimensions must differ, otherwise the viewer cannot read "this is the second step".
 
-## 动效核心
-- demo 成形后是 video-shotcraft 的暗场发布页（graphite look，胶片金 accent2 是唯一强调色；导航条是镜刻标志 +
-  video-shotcraft 字标，大标题是品牌短句「Frame motion. / Craft the shot.」），
-  1920×1080 原生坐标；开场第 1 帧先有 12 栏版式参考线，骨架齐后退淡
-- 10 个骨架件（导航条、调色台卡 + 胶片画面色块、镜刻标志、三只色轮圈、分隔线、CTA、次按钮、三枚指标块）
-  按起飞帧 6/10/15/19/23/27/31/35/39/44 依次飞入，每件 16f `EASE.overshoot` 过冲贴合，
-  `from` 位移 120–420px + ±7° 旋转（旋转晚 4f 收敛）
-- 骨架运动中按真实速度（px/帧）给方向性运动模糊（`SpeedBlur` ×0.32，上限 18px），静止即为 0
-- 19 个文字块按起始帧 58→114 依次开始：112px 衬线大标题最先（58/66），
-  然后导航、eyebrow、说明句、按钮字（76–95），指标数字（96–102），最后各处 mono 小标注（104–114）
-- 逐字 3D：每个字符持有确定性种子随机的
+## Motion core
+- Once formed, the demo is a video-shotcraft dark-field launch page (the graphite look, with film gold accent2 as the only accent color; the nav bar is the Jingke mark +
+  the video-shotcraft wordmark, and the big headline is the brand short phrase "Frame motion. / Craft the shot."),
+  in native 1920×1080 coordinates; frame 1 of the opening already has 12-column layout guides, which fade after the skeleton is complete
+- 10 skeleton pieces (nav bar, color-grading card + film-frame color block, the Jingke mark, three color-wheel rings, divider, CTA, secondary button, three metric blocks)
+  fly in in turn at takeoff frames 6/10/15/19/23/27/31/35/39/44, each snapping into place with a 16f `EASE.overshoot`,
+  with `from` displacement 120–420px + ±7° rotation (the rotation converging 4f later)
+- During the skeleton's motion a directional motion blur by real speed (px/frame) is applied (`SpeedBlur` ×0.32, capped at 18px), and 0 when still
+- 19 text blocks start in turn at start frames 58→114: the 112px serif headline first (58/66),
+  then the nav, eyebrow, description line, button text (76–95), the metric numbers (96–102), and finally the mono small annotations everywhere (104–114)
+- Letter-by-letter 3D: each character holds a deterministic seeded random
   `dx ±260px / dy ±200px / dz −200→−760 / rotateX ±170° / rotateY ±190° /
-  rotateZ ±120°`，走 `perspective(900px) translate3d + rotateX/Y/Z`，
-  每字 16f `EASE.snappy` 落位，飞行中按离焦距离给景深模糊，`a>=1` 时 transform 直接设 `none`
-- 块内字符间隔自适应：`step = clamp((128 − start − 16)/字符数, 0.35, 1.6)` 帧
-  ——保证不论块多长都在 f128 前落完，尾段留 40f 整页静止呼吸（1.5% 极缓推近）
-- 落定后的"定稿"一笔：CTA 由描边通电成金色实底（118–132），胶片画面被一道金色竖线从 log 灰片
-  擦除成暖调成片（124–146），三只色轮控制点同步从中性位推到偏色位
-- 随机全部来自 `rand(i) = frac(sin(i*127.1 + 311.7) * 43758.5453)`，
-  确定性、可 seek
+  rotateZ ±120°`, using `perspective(900px) translate3d + rotateX/Y/Z`,
+  with each character landing in 16f `EASE.snappy`, depth-of-field blur by defocus distance in flight, and the transform set directly to `none` when `a>=1`
+- In-block character spacing is adaptive: `step = clamp((128 − start − 16)/character count, 0.35, 1.6)` frames
+  — guaranteeing that however long a block is it finishes landing before f128, with the tail leaving 40f of whole-page still breathing (a 1.5% very slow push-in)
+- The "final draft" stroke after settling: the CTA is energized from an outline into a solid gold fill (118–132), the film frame is wiped
+  by a gold vertical line from a log-gray plate into a warm-toned finished frame (124–146), and the three color-wheel control points are pushed in sync from the neutral position to a tinted position
+- All randomness comes from `rand(i) = frac(sin(i*127.1 + 311.7) * 43758.5453)`,
+  deterministic and seekable
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 骨架时序 | 10 件，起飞帧 6→44（间隔 4–5f） | 骨架段占前 30%；压缩到 20f 内就和文字段糊在一起 |
-| 骨架飞入 | overshoot、16f、位移 120–420px + ±7° | 与 `scanline-assemble-flyin` 同一手法，去掉扫描线后靠时序读顺序 |
-| 骨架残影 | 方向性运动模糊，按速度 ×0.32、封顶 18px | 只在快速段出现；常驻模糊读作失焦 |
-| 两段断点 | 骨架齐（f50）→ 文字起（f58）留 8f，参考线同期退淡 | 没有这半拍观众读不出"这是第二步" |
-| 文字起点 | 大标题 58/66，小标注 104→114 | 大字先落是可读性要求：小字先落观众会去读小字 |
-| 逐字位移 | dx ±260 / dy ±200 / dz −200→−760 | dz 是"从远处来"的主力；只给 dx/dy 就成了平面散入 |
-| 逐字旋转 | rotateX/Y/Z 各 ±120°–190° | 大角度才有"翻着飞"的手感；±30° 只像抖动 |
-| perspective | 900px（写在每个字符自己的 transform 里） | 112px 大字配 600px 会过度畸变；1400px 以上 3D 感基本消失 |
-| 字间隔 | clamp((128−start−16)/n, 0.35, 1.6) 帧 | 上限 1.6f 是"逐字可辨"的下限速度 |
-| 落位清零 | a>=1 → transform:'none' | 不清零会留下 19 个块的合成层，长片会掉帧 |
+| Skeleton timing | 10 pieces, takeoff frames 6→44 (intervals 4–5f) | The skeleton segment takes the first 30%; compressing it into 20f blurs it into the text segment |
+| Skeleton fly-in | overshoot, 16f, displacement 120–420px + ±7° | The same technique as `scanline-assemble-flyin`, with the scan line removed and the order read from timing |
+| Skeleton afterimage | directional motion blur, ×0.32 by speed, capped at 18px | Appears only in the fast segments; a constant blur reads as out of focus |
+| Breakpoint between the two segments | skeleton complete (f50) → text starts (f58), leaving 8f, the guides fading out in the same period | Without this half beat the viewer cannot read "this is the second step" |
+| Text start points | big headline 58/66, small annotations 104→114 | Big text landing first is a readability requirement: if small text lands first the viewer goes to read the small text |
+| Per-character displacement | dx ±260 / dy ±200 / dz −200→−760 | dz is the main force of "coming from far away"; with only dx/dy it becomes a planar scatter-in |
+| Per-character rotation | rotateX/Y/Z each ±120°–190° | Large angles give the "tumbling in flight" feel; ±30° looks like mere jitter |
+| perspective | 900px (written inside each character's own transform) | 600px on 112px large text over-distorts; above 1400px the 3D feel basically disappears |
+| Character spacing | clamp((128−start−16)/n, 0.35, 1.6) frames | The 1.6f cap is the lower-bound speed of "legible character by character" |
+| Landing reset | a>=1 → transform:'none' | Without the reset 19 blocks' compositing layers remain, and a long film drops frames |
 
-## 已知坑
-- 字符 span 走正常排版流（`display:inline-block`），动画只动 transform——
-  不要用绝对定位逐字摆位，换文案就全乱
-- 空格字符必须显式塞成不换行空格（代码里用 `ch === ' ' ? '\u00a0' : ch`），
-  否则 inline-block 的空 span 宽度归零，词间距消失
-- `start` 是手写的 19 个数值，换文案（尤其字符数变化大时）要回看
-  最后一块是否仍在 f128 前落完；`step` 只保证块内，不保证块间
-- 内容是 video-shotcraft 的示例发布页（标题 / 指标 / 色轮标注），落地换成项目自己的；
-  GOLD（graphite 的 accent2 `#e4c58a`）为强调色槽位，CTA 字色随通电由金转深要一起换
-- 与 `scanline-assemble-flyin` 的区别是**没有扫描线**：那张靠扫描线
-  解释顺序，这张靠"先骨架后文字"的两段式解释顺序，两者不要混用
+## Known pitfalls
+- Character spans stay in the normal layout flow (`display:inline-block`) and the animation moves only the transform —
+  do not use absolute positioning to place characters one by one, or changing the copy scrambles everything
+- Space characters must be explicitly stuffed as a non-breaking space (the code uses `ch === ' ' ? ' ' : ch`),
+  otherwise an empty inline-block span collapses to zero width and the word spacing disappears
+- `start` is 19 hand-written values; when changing the copy (especially with large changes in character count), re-check
+  whether the last block still finishes landing before f128; `step` only guarantees within a block and not between blocks
+- The content is video-shotcraft's example launch page (title / metrics / color-wheel annotations), to be replaced with the project's own on landing;
+  GOLD (graphite's accent2 `#e4c58a`) is the accent-color slot, and the CTA text color shifting from gold to dark as it energizes must be swapped together
+- The difference from `scanline-assemble-flyin` is that there is **no scan line**: that card
+  explains the order with the scan line, while this one explains the order with the two stages of "skeleton first, text after"; do not mix the two
 
-## 参考实现
+## Reference implementation
 demos/effects/assemble-then-type-flyin/
-（AssembleThenTypeFlyin.tsx）
+(AssembleThenTypeFlyin.tsx)

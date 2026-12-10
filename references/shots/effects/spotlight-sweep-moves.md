@@ -1,52 +1,52 @@
 ---
 name: spotlight-sweep-moves
-一句话: 暗场聚光显影三式——A 醒睡扫过（光到即亮光走即暗）、B 贴边泛光横摇（紫光贴 UI 边缘渗入+聚光匀速右移）、C 角落匀速显影（径向聚光从角落匀速扩张点亮全屏）；黑场里"光即叙事"的 UI 展示
-适用: 暗色调品牌片里逐个介绍 UI 面板/功能区；黑场开场把界面"点亮"登场；段落间光转场
-时长: 单式 3.5–4.5s；A/B 可串联成巡礼段
-能量: 中低（克制、神秘感，爆点在"亮起"瞬间）
+一句话: Three dark-field spotlight-reveal styles — A wake-and-sleep sweep (lit where the light arrives, dark where it leaves), B edge-hugging glow pan (purple light hugging the UI edge and seeping in + a spotlight moving right at constant speed), C corner constant-speed reveal (a radial spotlight expanding from a corner at constant speed to light the whole screen); UI showcases where "light is the narrative" on a black field
+适用: Introducing UI panels / feature areas one by one in a dark-toned brand film; opening on black and "lighting up" the interface; light transitions between segments
+时长: A single style 3.5–4.5s; A/B can be chained into a tour segment
+能量: Medium-low (restrained and mysterious, with the burst at the instant of "lighting up")
 标签: ui-entrance、transition
 ---
 
-## 意图
-黑场里观众只能看见光给看的东西——聚光既是照明也是运镜和剪辑：
-光到哪里哪里登场，光走即谢幕。三式共用"贴边紫色辉光光线"这个
-身份元素（光线贴着 UI 边框/logo/顶边走，辉光要亮要糊，是光在
-"抚摸"界面而不是描边动画）。命门是**匀速**：聚光的移动/扩张
-严格 linear——缓动会让光有"意图"，匀速才读作探照灯的机械扫掠
-（C 式判例：linear 但半径终值过大＝前 1/4 就饱和，观感照样不匀速）。
+## Intent
+On a black field the viewer can see only what the light shows — the spotlight is lighting, camera movement and editing all at once:
+where the light goes things make their entrance, and when the light leaves they take their bow. The three styles share the identity element of the "edge-hugging purple glow light line"
+(the light line runs along the UI border / logo / top edge, and the glow must be bright and blurry, so that the light is
+"stroking" the interface and not an outline animation). The lifeline is **constant speed**: the spotlight's movement / expansion
+is strictly linear — easing gives the light "intent", and only constant speed reads as a searchlight's mechanical sweep
+(the C-style precedent: linear but with the radius end value too large = saturating within the first 1/4, and the look is still not constant speed).
 
-## 动效核心
-**A 醒睡扫过**（glow-wake-sleep-panel）：radial 显影罩跟随光头从左
-向右匀速移动，范围外全黑；贴顶边紫色光线三层辉光（blur26 宽糊+
-blur9 中层+亮芯+粉色偏移层）随扫光同步走，经过 logo 时 boxShadow
-描光、到右缘点亮竖直残光；尾段光走面板沉回黑暗——有醒有睡。
-**B 贴边泛光横摇**（slide-spotlight-pan）：光线锚定面板边缘（先绕
-左上角竖缘、转角后沿顶边横走），紫光晕染渗入 UI 顶部内侧（光从
-边缘渗进界面）；聚光头匀速右移显影、面板同时匀速左滑＝相机右摇感。
-**C 角落匀速显影**（corner-spotlight-reveal）：左上角径向聚光半径
-严格 linear 扩张，照到显影照不到沉黑，最终全亮（光即转场）。
+## Motion core
+**A wake-and-sleep sweep** (glow-wake-sleep-panel): a radial reveal mask follows the light head moving from left
+to right at constant speed, black outside its range; a purple light line hugging the top edge with three layers of glow (blur26 wide haze +
+blur9 mid layer + a bright core + a pink offset layer) travels in sync with the sweep, tracing the logo with a boxShadow as it passes,
+and lighting a vertical afterglow at the right edge; in the tail segment the light leaves and the panel sinks back into darkness — it wakes and it sleeps.
+**B edge-hugging glow pan** (slide-spotlight-pan): the light line is anchored to the panel edge (first around
+the upper-left corner's vertical edge, then after the corner running horizontally along the top edge), with purple glow bleeding into the inside of the UI's top (light seeping into the interface
+from the edge); the spotlight head moves right at constant speed to reveal while the panel slides left at constant speed at the same time = a camera-pan-right feel.
+**C corner constant-speed reveal** (corner-spotlight-reveal): the upper-left corner's radial spotlight radius
+expands strictly linearly, lit where it reaches and sunk to black where it doesn't, finally fully lit (light as the transition).
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 聚光移动/扩张 | 全程 linear、零缓动 | **匀速是命门**——全程零缓动；加 ease 读作光有主观意图 |
-| C 式半径终值 | 恰好在片尾覆盖全屏（1300@1080p/100f） | 终值过大＝提前饱和假匀速：亮度采样须全程平滑爬升（实测 8/46/101/…/238） |
-| 贴边光线辉光 | 3–4 层（blur26+blur9+亮芯+粉偏移） | 层少读作细线描边；辉光要够亮够糊才是"光" |
-| 光线锚定 | 严格贴 UI 边缘/顶边/logo | 光线脱离边缘漂浮＝失去"抚摸界面"语义（A 式返工判例：定位丢失紫光跑到底边） |
-| 显影罩 | radial 渐变硬边略糊（feather ~15%） | 边太硬像圆形遮罩；太糊没有"照到/照不到"的界线 |
+| Spotlight movement / expansion | linear throughout, zero easing | **Constant speed is the lifeline** — zero easing throughout; adding an ease reads as the light having subjective intent |
+| C radius end value | exactly covering the full screen at the film's end (1300@1080p/100f) | An end value too large = early saturation and fake constant speed: the brightness sampling must climb smoothly throughout (measured 8/46/101/…/238) |
+| Edge-hugging light-line glow | 3–4 layers (blur26 + blur9 + bright core + pink offset) | Too few layers reads as a thin-line outline; the glow must be bright and blurry enough to be "light" |
+| Light-line anchoring | strictly hugging the UI edge / top edge / logo | A light line drifting away from the edge = losing the "stroking the interface" semantics (the A-style rework precedent: the anchoring was lost and the purple light ran to the bottom edge) |
+| Reveal mask | radial gradient with a hard but slightly soft edge (feather ~15%) | Too hard an edge looks like a circular mask; too soft and there is no boundary between "lit / not lit" |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 与 light-play-moves 分工：那张是元素/文字上的
-  光泽戏（sheen/辉光呼吸）；本卡光是**运镜和剪辑**（显影/谢幕/转场），
-  光决定观众看什么
-- 三式重做判例：聚光扫过必须带贴边光线同行（v1 只有显影罩被裁
-  "改改再看"——裸聚光没有身份，贴边紫光才是这个手法的签名）
-- 原片（clickup-30）光线转角有一瞬彩虹色散，demo 未做；实战可
-  在转角帧加 1–2f 色散层提质感
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- Division of labor with light-play-moves: that card is the gloss play on elements / text
+  (sheen / glow breathing); this card's light is **camera movement and editing** (reveal / bow / transition),
+  and the light decides what the viewer sees
+- The three-style redo precedent: the spotlight sweep must be accompanied by the edge-hugging light line (v1 had only the reveal mask and was rejected with
+  "revise and look again" — a bare spotlight has no identity, and the edge-hugging purple light is this technique's signature)
+- The original film (clickup-30) has a brief rainbow chromatic dispersion at the light line's corner, which the demo did not do; in real use
+  a 1–2f dispersion layer can be added on the corner frames for more texture
 
-## 参考实现
+## Reference implementation
 demos/effects/spotlight-sweep-moves/
-（CornerSpotlightReveal.tsx / GlowWakeSleepPanel.tsx / SlideSpotlightPan.tsx）
-原片出处：clickup-30.mp4
+(CornerSpotlightReveal.tsx / GlowWakeSleepPanel.tsx / SlideSpotlightPan.tsx)
+Source in the original film: clickup-30.mp4

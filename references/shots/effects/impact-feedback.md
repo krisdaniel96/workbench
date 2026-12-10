@@ -1,50 +1,50 @@
 ---
 name: impact-feedback
-一句话: 命中反馈两式——hit-counter 连招计数（顿帧+伤害数字+combo 跳字）、anime-impact 动漫打击帧（负片+集中线+色散）
-适用: 元素落位/撞击的"命中一瞬"——给砸入、撞停加游戏级手感；按强度阶梯选式
-时长: n/a（元素级技法，寄生在落位动作上；各式占用帧数见参数表）
-能量: 高（瞬时冲击）
+一句话: Two hit-feedback styles — hit-counter combo counting (hit-stop + damage numbers + combo count pop) and anime-impact anime strike frames (negative + speed lines + chromatic aberration)
+适用: The "instant of the hit" when an element lands / collides — giving slams and crash stops a game-grade feel; choose the style by an intensity ladder
+时长: n/a (an element-level technique, parasitic on the landing action; the frames each style occupies are in the parameter table)
+能量: High (an instantaneous impact)
 ---
 
-## 意图
-元素砸到位却没有"砸到了"的一瞬，落位读作 PPT 飞入。游戏 juice
-（Vlambeer screenshake 理论）与动漫演出 impact frames 给了同一答案：
-命中的那几帧把时间咬住，冲量才传到观众手上。两式是一条强度阶梯：
-B 用局部顿帧叠伤害数字和 combo 跳字，把功能清单剪成一套连招，
-叙事感最强；C 是最重的一拳——撞停 3 帧翻负片炸集中线，强调级最高、
-最风格化。
+## Intent
+An element slams into place with no moment of "it hit", and the landing reads as a PPT fly-in. Game juice
+(Vlambeer's screenshake theory) and anime-direction impact frames give the same answer:
+the few frames at the hit bite down on time, and only then does the impulse reach the viewer's hands. The two styles are one intensity ladder:
+B uses a local hit-stop stacked with damage numbers and a combo count to cut a feature list into a string of combos,
+with the strongest narrative feel; C is the heaviest punch — on the crash stop 3 frames flip to negative and blast speed lines, the highest
+emphasis level and the most stylized.
 
-## 两式选型表
-| 式 | 做法 | 适用 |
+## Two-style selection table
+| Style | Method | Use |
 |----|------|------|
-| B hit-counter 连招计数 | 三卡接连砸入，每命中 = 顿帧 2f + 伤害数字上浮 + ×N 计数跳字逐次加码；demo 把"伤害"写成 video-shotcraft 每项功能省下的制作时间，飘走后落进卡片页脚 | 功能点连打段——"功能很多"用连招讲；游戏化语言浓 |
-| C anime-impact 打击帧 | crash-zoom 撞停的 3f 整幅负片反色 + 放射集中线 + 红青色散，第 4f 全撤 | 全片唯一高潮的那一拳；强调级封顶 |
+| B hit-counter combo counting | Three cards slam in one after another, each hit = a 2f hit-stop + a damage number floating up + a ×N count pop escalating each time; the demo writes the "damage" as the production time video-shotcraft saves on each feature, which floats away and settles into the card footer | A rapid-fire run of feature points — "many features" told as a combo; a strongly gamified language |
+| C anime-impact strike frames | On the crash-zoom's crash stop a 3f full-frame negative inversion + radial speed lines + red-cyan chromatic aberration, all withdrawn on the 4th frame | The punch of the film's only climax; capped at the emphasis level |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| B 节奏 | 三卡各隔 28f（动画时间 30/58/86），命中前 10f ease-in(quad) 砸落；每命中全局冻结 2f（背景斜纹滚动也一起冻） | 间隔均匀才有"连招"节拍感 |
-| B 伤害数字 | 打在卡面中下部，scale 1.45→1 + 上浮 150px 出卡沿，4f 后 12f 渐隐；字号逐击 88/104/124px，黄色斜体 + 硬投影 | 渐隐 >16f 拖泥带水，遮住下一击；从卡顶上方起跳会撞上角落计数器 |
-| B 计数器 | 脉冲峰值 1.3/1.45/1.6、rotate −2/−4/−6°、字号 140/166/196px，`exp(−t/2.4)` 回落；三格热度条逐格点亮 | 逐次加码是命门——三次一样大读不出"越打越狠" |
-| C 急推撞停 | 先 6f 预备回拉到 0.985，再 crash-zoom 6f ease-in(cubic) 推到 2.25x（卡高 454×2.25≈画高 95%，描边不被画框切半），卡心收敛到画面正中；飞行帧做时间采样运动模糊 + 中心锐利副本 | 急推参数走 crash-zoom-punch 卡 |
-| C 冲击帧 | 撞停起 3f：`invert(1) grayscale(1) contrast(1.45)` + 34 粗楔 + 22 细针集中线（每帧换形态，内端被径向渐隐吃掉留出焦点）+ 红/青负片副本 screen 叠加 ±8px 错位；第 4f 全撤，卡外页面压暗一拍 | 3f 是甜点——4f 起观众开始"看清"负片，魔术就穿帮 |
-| C 恢复震屏 | 第 4f 起 6px 指数衰减（τ≈2.2f），~12f 收干 | 幅度须过肉眼阈值（可感性判例） |
+| B rhythm | Three cards 28f apart (animation time 30/58/86), slamming down with ease-in(quad) over the 10f before the hit; each hit freezes everything globally for 2f (the background's stripe scrolling freezes too) | Even spacing is what gives the "combo" beat feel |
+| B damage numbers | Struck on the lower-middle of the card face, scale 1.45→1 + rising 150px out of the card edge, fading over 12f after 4f; font size escalating per hit 88/104/124px, yellow italic + a hard drop shadow | A fade >16f is sluggish and covers the next hit; starting the pop from above the card top collides with the corner counter |
+| B counter | pulse peaks 1.3/1.45/1.6, rotate −2/−4/−6°, font size 140/166/196px, falling back with `exp(−t/2.4)`; three heat-bar cells lighting one by one | Escalating each time is the lifeline — three equal sizes cannot read "hitting harder and harder" |
+| C crash-zoom crash stop | First a 6f preparatory pull-back to 0.985, then a crash-zoom 6f ease-in(cubic) pushing to 2.25x (card height 454×2.25≈95% of the frame height, so the outline is not cut in half by the frame), the card center converging to the middle of the picture; the flight frames use temporal-sampling motion blur + a sharp center copy | Crash-zoom parameters follow the crash-zoom-punch card |
+| C impact frames | 3f from the crash stop: `invert(1) grayscale(1) contrast(1.45)` + 34 thick wedges + 22 fine needles of speed lines (a new form each frame, the inner ends eaten by a radial fade to leave a focal point) + red / cyan negative copies screen-blended with ±8px misregistration; all withdrawn on the 4th frame, and the page outside the card darkened for a beat | 3f is the sweet spot — from 4f the viewer starts to "see" the negative clearly and the magic gives itself away |
+| C recovery shake | From the 4th frame a 6px exponential decay (τ≈2.2f), settling dry in ~12f | The amplitude must pass the visibility threshold (the perceptibility precedent) |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- B 式顿帧**必须全局**——背景滚动也要一起冻，否则读不出"时间被
-  咬住"，只像那张卡掉帧。demo 用统一 remap 帧 df 驱动所有层是命门；
-  唯闪白等"冻结期间也要发生"的效果用真实帧 f 驱动
-- 帧 remap 与 speed-ramp-freeze 同技术根，同一镜头别叠用两卡——
-  两套 remap 互相打架，节奏读作故障
-- C 式负片帧在纸墨审美的片子里非常抢戏——限高潮一次，且必须与
-  impact 音效同帧落地（拟音走 sound-design），无声的负片帧读作闪坏
-- B 式游戏化语言浓（伤害数字/combo 是明晃晃的游戏梗），产品调性
-  偏严肃时慎用
-- B 式多次顿帧后真实帧比动画时间多出累计冻结帧，排镜头预算时
-  按 `真实命中帧 = 动画命中帧 + 已冻结帧数` 折算（demo HITS_REAL）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- B's hit-stop **must be global** — the background scrolling must freeze too, otherwise "time being
+  bitten down" cannot be read and it looks like only that card dropped frames. Having the demo drive every layer with a unified remapped frame df is the lifeline;
+  only effects that must happen during the freeze, such as the white flash, are driven by the real frame f
+- Frame remapping shares a technical root with speed-ramp-freeze, so do not stack the two cards in the same shot —
+  two remaps fight each other and the rhythm reads as a glitch
+- C's negative frames are very scene-stealing in a paper-ink aesthetic film — limit to one climax, and they must land
+  on the same frame as the impact sound effect (foley goes through sound-design); a silent negative frame reads as a broken flash
+- B's gamified language is strong (damage numbers / combos are overt game memes), so use with caution when the product's tone
+  is serious
+- After B's multiple hit-stops the real frames exceed the animation time by the accumulated frozen frames, so when budgeting the shot
+  convert by `real hit frame = animation hit frame + frozen frames so far` (demo HITS_REAL)
 
-## 参考实现
+## Reference implementation
 demos/effects/impact-feedback/
-（AnimeImpact.tsx / HitCounter.tsx）
+(AnimeImpact.tsx / HitCounter.tsx)

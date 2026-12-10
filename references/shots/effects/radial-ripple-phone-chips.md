@@ -1,56 +1,56 @@
 ---
 name: radial-ripple-phone-chips
-一句话: 暖沙底四层同心圆错相呼吸如水波，中央手机 mockup 屏内 feed 自动缓滚，两侧白色 chip 先后 spring pop 入场并悬浮
-适用: 移动端产品的"这就是它"定格镜头；功能点分列两侧的介绍段；片头/片尾的产品全景
-时长: 约5.6s（168f@30fps）
-能量: 低（安静、有呼吸感，靠同心圆的持续起伏撑住不冷场）
+一句话: On a warm sand ground four concentric circles breathe out of phase like water ripples, the feed on the central phone mockup's screen auto-scrolls slowly, and white chips on both sides pop in with springs one after the other and then float
+适用: A mobile product's "this is it" freeze-frame shot; an intro segment with feature points listed on both sides; a product panorama for the film's opening / ending
+时长: About 5.6s (168f@30fps)
+能量: Low (quiet and breathing, held up by the concentric circles' continuous rise and fall so it never goes cold)
 ---
 
-## 意图
-用最少的动作把手机放在画面正中并让它"活着"：同心圆负责氛围呼吸，
-屏内自动滚屏负责证明"里面有内容在跑"，两侧 chip 负责点出功能名。
-三层动作各自极慢，叠起来才不会显得静止——这是产品定格镜头的标准配法。
+## Intent
+Place the phone at the dead center of the picture with the fewest moves and make it "alive": the concentric circles handle the atmosphere's breathing,
+the auto-scrolling on the screen proves "content is running inside", and the chips on both sides call out the feature names.
+Each of the three layers of motion is extremely slow, and only stacked together do they avoid looking still — the standard recipe for a product freeze-frame shot.
 
-## 动效核心
-- demo 画面（look = sand，手机里是 video-shotcraft 的镜头库 feed）：1080p 原生尺寸布局（不走 DesignStage 放大），
-  手机 430×900 占画高 83%，左下角镜刻标志 + video-shotcraft 字标在两枚 chip 落定后升起，收尾是一张产品海报
-- 4 层同心圆（2240/1760/1280/840px，#dccbb4→#f2eadf 由深到浅，最外两层出画铺满）各自
-  `scale 1 ± 0.06`，全片走 1.5 个正弦周期，相邻层相位差 1.7 rad
-  ——错相是"水波"而不是"整体缩放"的关键；每层带受光上沿 + 白色发丝外缘，中心一团暖白柔光托住手机
-- 手机：暖钛金属边框 12px + 黑边 9px、70px 圆角、灵动岛/侧键/玻璃斜反光，两层落地投影；
-  0–26f 从下方 90px snappy 升起，投影随落位收紧
-- 屏内为镜头设计的 feed：大标题 + 精选大卡 + 8 条单集卡（几何插画封面 / 标题 / 时长·节目 / 收听进度），
-  底部常驻迷你播放条（进度匀速推进、波形确定性轻跳），状态栏与播放条下方各一层屏幕底色渐隐
-- feed `translateY 0→−560px`，窗口 `t 0.08→0.98` **匀速无缓动**
-- chip pop：`springAt(t0, damping 13, stiffness 190)` 驱动 scale 0.8→1（一次可见过冲），
-  同时从手机一侧 snappy 外移 28px、opacity 5f 跳满；左 chip 起 37f、右 chip 起 67f
-- pop 完接 `sin` 悬浮 ±8px（2 周期/全片），并由 pop 后 18f 起 24f 的 smooth 渐渐介入
-  ——不是一落位就开始飘
+## Motion core
+- The demo picture (look = sand, the phone showing a video-shotcraft shot-library feed): 1080p native-size layout (not scaled up via DesignStage),
+  the phone 430×900 taking 83% of the frame height, the lower-left Jingke mark + video-shotcraft wordmark rising after the two chips settle, and the close a product poster
+- 4 concentric circle layers (2240/1760/1280/840px, #dccbb4→#f2eadf from dark to light, the outer two going out of frame to fill it) each
+  `scale 1 ± 0.06`, running 1.5 sine cycles over the whole film, with a 1.7 rad phase difference between adjacent layers
+  — the phase offset is the key to "water ripples" and not "whole-thing scaling"; each layer carries a lit top edge + a white hairline outer rim, and a warm-white soft light at the center holds up the phone
+- The phone: a warm titanium metal bezel 12px + a black edge 9px, 70px corner radius, a Dynamic Island / side keys / a slanted glass reflection, and two layers of landing shadow;
+  0–26f rising snappily from 90px below, with the shadow tightening as it settles
+- The on-screen feed is designed for the shot: a big title + a featured large card + 8 episode cards (geometric illustration cover / title / duration · show / listening progress),
+  with a mini player bar resident at the bottom (progress advancing at constant speed, the waveform jumping lightly and deterministically), and a screen-background-color fade under each of the status bar and the player bar
+- Feed `translateY 0→−560px`, window `t 0.08→0.98`, **constant speed with no easing**
+- Chip pop: `springAt(t0, damping 13, stiffness 190)` drives scale 0.8→1 (one visible overshoot),
+  while moving out 28px snappily from the phone's side, with opacity jumping to full in 5f; the left chip starts at 37f and the right chip at 67f
+- After the pop comes a `sin` float of ±8px (2 cycles over the whole film), phased in by a smooth 24f starting 18f after the pop
+  — it does not start drifting the moment it lands
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 同心圆层数/尺寸 | 4 层 2240/1760/1280/840px（1080p） | 3 层撑不满画面；最外层要出画，否则读作一块圆形色板 |
-| 呼吸幅度 | scale 1±0.06，1.5 周期/全片 | 0.06 已是上限；到 0.1 就读作"脉冲动画"而非水波 |
-| 相位差 | 相邻层 1.7 rad | 相位全同 = 整块放大缩小；差 1.7 才有波从中心荡开的错觉 |
-| 手机投影 | 贴近实影 0 4px 10px + 远影 0 40px 80px -20px + 环境影 0 90px 140px -40px（sand.shadow 带色相） | 投影是手机"浮在波上"的唯一依据，去掉就贴平了 |
-| 自动滚屏 | translateY 0→−560px，t 0.08→0.98 匀速 | 加 ease 立刻读作"有人在滑"；匀速才是自动播放 |
-| chip pop | spring damping 13 / stiffness 190，scale 0.8→1，外移 28px | 过冲量是"弹出"的全部质感，damping >20 就平了 |
-| chip 时序 | 左 37f / 右 67f（1s 差） | 同时出现读作两个标签；错开才有"一个一个说"的节奏 |
-| chip 悬浮 | ±8px、2 周期，pop 后 18f 起 24f 渐入 | 幅度超过 ~12px 就和同心圆的呼吸抢戏 |
-| chip 字号 | 36px / 600 字重 + 60px 强调色图标圆 | 1080p 下 chip 是要读的字，别回到 12–20px 的贴纸尺寸 |
+| Concentric layer count / size | 4 layers 2240/1760/1280/840px (1080p) | 3 layers cannot fill the picture; the outermost must go out of frame, otherwise it reads as a circular color swatch |
+| Breathing amplitude | scale 1±0.06, 1.5 cycles over the whole film | 0.06 is already the ceiling; at 0.1 it reads as a "pulse animation" and not water ripples |
+| Phase difference | 1.7 rad between adjacent layers | All in phase = the whole thing zooming in and out; a 1.7 difference gives the illusion of a wave spreading from the center |
+| Phone shadow | a close real shadow 0 4px 10px + a far shadow 0 40px 80px -20px + an ambient shadow 0 90px 140px -40px (sand.shadow carries a hue) | The shadow is the only basis for the phone "floating on the waves", and without it it flattens out |
+| Auto-scroll | translateY 0→−560px, t 0.08→0.98 constant speed | Adding an ease immediately reads as "someone swiping"; constant speed is what reads as autoplay |
+| chip pop | spring damping 13 / stiffness 190, scale 0.8→1, moving out 28px | The overshoot amount is the whole texture of "popping out", and damping >20 flattens it |
+| chip timing | left 37f / right 67f (a 1s difference) | Appearing together reads as two labels; staggering gives the rhythm of "saying them one by one" |
+| chip float | ±8px, 2 cycles, phased in over 24f from 18f after the pop | An amplitude over ~12px competes with the concentric circles' breathing |
+| chip font size | 36px / weight 600 + a 60px accent-color icon circle | At 1080p the chip is text to be read, so do not return to a 12–20px sticker size |
 
-## 已知坑
-- chip 用 `right: 1920 − PX + CHIP_GAP` / `left: PX + PW + CHIP_GAP` 贴着手机外缘定位；
-  改手机宽度 PW 后两侧 chip 自动跟随，但要确认长文案 chip 的外缘仍在 96px 安全边距内
-- 屏内 feed 是假条目的占位内容，落地换真实截图时总高必须
-  大于「560px + 屏高」，否则滚到底露白
-- 手机屏只有 ~390px 宽：单集卡标题控制在 ~18 个字符、元信息 `nowrap + ellipsis`，否则折行把卡片撑高
-- 同心圆是实色叠放（不是描边圆环），层序必须由大到小 append，
-  顺序反了就只看得见最大那层
-- ACCENT（默认 sand 的赤陶 #c4552d）作用于屏内封面/进度条/播放键与 chip 图标，
-  换项目品牌色只改这一个变量即可换肤
+## Known pitfalls
+- The chips are positioned against the phone's outer edge with `right: 1920 − PX + CHIP_GAP` / `left: PX + PW + CHIP_GAP`;
+  after changing the phone width PW the chips on both sides follow automatically, but confirm that the outer edge of a long-copy chip is still within the 96px safe margin
+- The on-screen feed is placeholder content of fake entries; when swapping in real screenshots on landing the total height must
+  exceed "560px + screen height", otherwise scrolling to the bottom shows white
+- The phone screen is only ~390px wide: keep episode-card titles to ~18 characters and the meta info `nowrap + ellipsis`, otherwise wrapping makes the card taller
+- The concentric circles are solid colors stacked (not outlined rings), and the layer order must be appended from large to small,
+  since reversing it leaves only the largest layer visible
+- ACCENT (the default sand's terracotta #c4552d) acts on the on-screen covers / progress bar / play key and the chip icons,
+  and changing the project brand color needs only this one variable to reskin
 
-## 参考实现
+## Reference implementation
 demos/effects/radial-ripple-phone-chips/
-（RadialRipplePhoneChips.tsx）
+(RadialRipplePhoneChips.tsx)

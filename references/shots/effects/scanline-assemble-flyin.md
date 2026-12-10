@@ -1,53 +1,53 @@
 ---
 name: scanline-assemble-flyin
-一句话: 页面开场是一张只有网格与虚线槽位的蓝图画板，一条亮扫描线自上而下掠过；扫到每个槽位，该处组件就从画外飞入过冲贴合，带方向性残影模糊与落位咬合角标——扫完整页恰好装配完成
-适用: "页面自己生成"的开场；AI 建站/自动排版类产品的核心演示；从空白到成品的能力叙事
-时长: 约5.2s（156f@30fps）
-能量: 中高（扫描线是稳的，但每次组件飞入都是一个爆点，密度递进）
+一句话: The page opens as a blueprint board with only a grid and dashed slots, and a bright scan line sweeps from top to bottom; as it reaches each slot, that spot's component flies in from off-screen, overshoots and snaps into place with directional afterimage blur and landing-snap corner marks — by the time the whole page is scanned, assembly has just finished
+适用: An opening where "the page generates itself"; the core demo of AI site-building / auto-layout products; a capability narrative from blank to finished
+时长: About 5.2s (156f@30fps)
+能量: Medium-high (the scan line is steady, but every component fly-in is a burst point, with escalating density)
 ---
 
-## 意图
-让"页面被生成"这件事有一个可信的施工顺序：扫描线是施工进度条，
-组件从画外飞进来贴合是施工动作。关键是**扫完那一刻恰好装完最后一块**
-——扫描线提前收工或组件拖尾都会让"扫描驱动装配"的因果关系散掉。
+## Intent
+Give "the page being generated" a believable construction order: the scan line is the construction progress bar,
+and components flying in from off-screen to snap into place are the construction actions. The key is **the last block just finishing assembly the moment the scan ends**
+— if the scan line wraps up early or a component drags behind, the causal relationship of "scan drives assembly" scatters.
 
-## 动效核心
-- 第 1 帧就是完整的"施工图"：全屏蓝图网格（24px 细线 α.045 + 120px 主线 α.085）、1640×860 画板虚线外框
-  与宽度标注、每个组件的虚线槽位（带 `H1 820×250` 类小标）——观众先看到"要装什么、装在哪"
-- 扫描线 8→92f **严格匀速**走画板 y −20→880：白芯 + 电光蓝三层辉光，两端各出画板 60px 渐隐；
-  线身后 180px 网格被照亮，且**页面底色被"刷"出来**（画板表面 mask 跟着扫描线下移）
-- 落位帧由槽位下缘反算：`land = frameAtY(y + h)`，按下缘排序钳制最小间隔 4f；飞行 14f **提前起飞**，
-  组件与扫描线同时到位。demo 实测 NAV 19f · BADGE 29f · H1 55f · BODY 66f · MEDIA 75f · CTA 79f · STATS 88f
-- 7 个组件各有画外起点：导航自上（0,−260），徽章 / H1 / 正文自左（−620…−980），媒体卡自右（+900,+80, 6°），
-  CTA / 数据行自下（+420…+460）；`EASE.overshoot` 过冲 ~8% 贴合，旋转 ±2–7° 同步归零
-- 运动中按位姿中心差分求速度，`SpeedBlur` 沿飞行方向拖影（0.32×速度、≤18px），落位 4f 后清零
-- 落位：槽位虚线 4f 内消失；四角电光蓝 L 角（臂长 22px）从外扩 20px 咬进到 10px，`land+1→+4` 亮、`+5→+14` 收；
-  满宽导航不加
-- 状态行 `BLOCKS 0n / 07` + 秒表实时走；最后一块落位后切 `✓ BUILT`、秒表定格，蓝图网格退到 30%、
-  媒体卡（银河样片镜头）亮起一档，之后 ~50f hold
+## Motion core
+- Frame 1 is already a complete "construction drawing": a full-screen blueprint grid (24px fine lines α.045 + 120px main lines α.085), a 1640×860 board dashed outer frame
+  with width annotations, and a dashed slot for each component (carrying small tags like `H1 820×250`) — the viewer first sees "what is to be installed and where"
+- The scan line over 8→92f travels **strictly at constant speed** across the board's y −20→880: a white core + three layers of electric-blue glow, each end going 60px beyond the board and fading;
+  the 180px of grid behind the line is lit, and the **page background color is "brushed" in** (the board surface mask follows the scan line downward)
+- The landing frame is back-computed from the slot's lower edge: `land = frameAtY(y + h)`, sorted by lower edge and clamped to a minimum interval of 4f; the flight of 14f **takes off early**,
+  so the component and the scan line arrive together. Measured in the demo: NAV 19f · BADGE 29f · H1 55f · BODY 66f · MEDIA 75f · CTA 79f · STATS 88f
+- The 7 components each have an off-screen start: the nav from above (0,−260), the badge / H1 / body from the left (−620…−980), the media card from the right (+900,+80, 6°),
+  and the CTA / stats row from below (+420…+460); `EASE.overshoot` overshoots ~8% to snap into place, with the ±2–7° rotation zeroing in sync
+- During motion the speed is differenced from the pose center, and `SpeedBlur` drags an afterimage along the flight direction (0.32×speed, ≤18px), cleared 4f after landing
+- Landing: the slot's dashed line vanishes within 4f; four electric-blue L corners (arm length 22px) bite in from a 20px outset to 10px, lighting up `land+1→+4` and settling `+5→+14`;
+  the full-width nav does not get one
+- The status row `BLOCKS 0n / 07` + a stopwatch running live; after the last block lands it switches to `✓ BUILT` with the stopwatch frozen, the blueprint grid receding to 30%,
+  and the media card (a galaxy sample-film shot) lighting up a notch, followed by a ~50f hold
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 扫描线 | 84f 匀速，画板 y −20→880 | 收工时刻要略晚于最后一块落位，才读作"扫完即装完" |
-| 触发换算 | land = SCAN0 + (y+h−Y0)/(Y1−Y0)·(SCAN1−SCAN0) | 改扫描窗口只改四个常量；飞行时长 FLIGHT 是提前起飞量，去掉就变成"扫过之后才动" |
-| 最小间隔 | prev + 4f | 下缘接近的 MEDIA / CTA 会同时落；钳制后才有"一块一块"的密度 |
-| 飞入位移 | 画外 260–980px，按组件所在方位定 | 位移小于 200px 读作"抖一下就位"，不是从画外来 |
-| 飞入旋转 | ±2–7° | 超过 12° 就读作"翻滚"，贴合时不服帖 |
-| 飞入缓动 | EASE.overshoot，14f | 过冲是"吸附贴合"的手感；纯 ease-out 就成了滑入 |
-| 残影模糊 | 方向性 SpeedBlur 0.32×速度、≤18px，落定清零 | 各向同性 blur 读作失焦而不是速度；不清零会留一层永久糊 |
-| 落位角标 | 外扩 20→10px、臂长 22px，3f 亮 / 9f 落 | 角标是"咬合"的听觉替代品；整圈描边闪框读作调试框、且 7 次群发违反 Q4 |
+| Scan line | 84f constant speed, board y −20→880 | The wrap-up moment should be slightly later than the last block's landing to read as "assembled the moment the scan ends" |
+| Trigger conversion | land = SCAN0 + (y+h−Y0)/(Y1−Y0)·(SCAN1−SCAN0) | To change the scan window change only the four constants; the flight duration FLIGHT is the early-takeoff amount, and removing it becomes "moving only after the scan has passed" |
+| Minimum interval | prev + 4f | MEDIA / CTA with nearby lower edges would land together; only after clamping is there the density of "one block at a time" |
+| Fly-in displacement | 260–980px off-screen, set by the component's position | A displacement under 200px reads as "a shake into place" and not coming from off-screen |
+| Fly-in rotation | ±2–7° | Over 12° it reads as "tumbling" and does not fit snugly |
+| Fly-in easing | EASE.overshoot, 14f | The overshoot is the feel of "snapping into place"; plain ease-out becomes a slide-in |
+| Afterimage blur | directional SpeedBlur 0.32×speed, ≤18px, cleared on settling | An isotropic blur reads as out of focus and not speed; without clearing a permanent blur layer remains |
+| Landing corner marks | outset 20→10px, arm length 22px, 3f lighting / 9f settling | The corner marks are the audio substitute for the "snap"; a full-ring outline flash reads as a debug box, and 7 of them in a burst violates Q4 |
 
-## 已知坑
-- **触发时刻与 PLAN 里的槽位 box 绑定**：换页面模板后每个组件的 box 要重测，否则组件在扫描线到达前就飞入
-- 组件在 `Fly` 里以槽位为原点绝对定位；角标层是组件内部的 SVG（overflow:visible），
-  组件自身若 `overflow:hidden` 会把外扩角标裁掉——媒体卡的裁切放在内层
-- 页面底色"刷出"用的是画板表面的 linear-gradient mask（跟扫描线 y），蓝图网格是另一层；
-  两层都随扫描线走，别把网格也 mask 掉，否则扫描线下方会变成死黑
-- 与 `scanline-annotate-focus` 共用"扫描线即因果"的逻辑；两张卡可以串联（先装配、后分析），
-  但扫描线要换向或留空档，否则读作重复
-- 页面内容为 video-shotcraft 的落地页（镜刻标志 + 字标导航、「Shoot the / launch film.」H1、样片镜头卡），强调色（电光蓝 / 青）取自 LOOKS.midnight，换肤改 L 即可
+## Known pitfalls
+- **The trigger moments are bound to the slot boxes in PLAN**: after changing the page template each component's box must be re-measured, otherwise the component flies in before the scan line arrives
+- Components are absolutely positioned inside `Fly` with the slot as the origin; the corner-mark layer is an SVG inside the component (overflow:visible),
+  and a component with `overflow:hidden` of its own would clip the outset corner marks — put the media card's clipping on an inner layer
+- The page background "brushed in" uses a linear-gradient mask on the board surface (following the scan line y), and the blueprint grid is another layer;
+  both layers follow the scan line, so do not mask the grid too, or below the scan line it becomes dead black
+- It shares the "scan line is causality" logic with `scanline-annotate-focus`; the two cards can be chained (assemble first, analyze after),
+  but the scan line must change direction or leave a gap, otherwise it reads as a repeat
+- The page content is video-shotcraft's landing page (a Jingke-mark + wordmark nav, a "Shoot the / launch film." H1, a sample-film shot card), with the accent color (electric blue / cyan) taken from LOOKS.midnight, and reskinning means changing L
 
-## 参考实现
+## Reference implementation
 demos/effects/scanline-assemble-flyin/
-（ScanlineAssembleFlyin.tsx）
+(ScanlineAssembleFlyin.tsx)

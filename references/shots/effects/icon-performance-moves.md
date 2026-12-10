@@ -1,42 +1,41 @@
 ---
 name: icon-performance-moves
-一句话: 图标表演——attention-bounce 求关注弹跳（图标连跳递增+落地压扁+镜头被吸引）
-适用: 半屏级 icon 特写段落；新功能引出
-时长: 156f（5.2s）
-能量: 蓄势引入
+一句话: Icon performance — attention-bounce, an attention-seeking bounce (the icon bounces in escalating succession + squashes on landing + the camera is drawn in)
+适用: Half-screen-scale icon close-up segments; introducing a new feature
+时长: 156f (5.2s)
+能量: Building-up lead-in
 标签: interaction
 ---
 
-## 意图
-库内图标动画品类首批入库：icon 是镜头怼着拍的表演者，不是 UI 角落的
-微交互。attention-bounce 是 macOS Dock 语汇——Dock 里的 video-shotcraft
-app 图标原地连跳 4 次一次比一次高（0.35→1.2 倍 icon 高），每次落地压扁
-（末跳宽 1.2x 高 0.8x）+涟漪溅点，邻居图标逐渐失焦、跳最高那下镜头向它
-轻推 8%（被吸引），落定后弹开「New in Shotcraft」功能面板——把"用户注意力"
-剪进叙事。
+## Intent
+The first batch in the library for the icon-animation category: the icon is a performer the camera shoots head-on, not a
+micro-interaction in a UI corner. attention-bounce is macOS Dock vocabulary — the video-shotcraft
+app icon in the Dock bounces in place 4 times, each higher than the last (0.35→1.2 times the icon height), squashing on each landing
+(the last jump 1.2x wide, 0.8x tall) + a ripple splash, the neighbor icons gradually going out of focus, and at the highest bounce the camera nudges toward it
+8% (drawn in), and after settling it pops open the "New in Shotcraft" feature panel — cutting "the user's attention" into the narrative.
 
-## 做法
-| 式 | 做法 | 适用 |
+## Method
+| Style | Method | Use |
 |----|------|------|
-| A attention-bounce | 抛体弹跳（时长 ∝ √高度）递增 + 空中速度拉伸 + 落地 2f 挤压 + 涟漪溅点，邻居 rack focus 失焦，峰值跳镜头 scale 1.08 推近，落定触发角标 + 面板弹簧展开 | 新功能引出："看我"→镜头看它→它开面板 |
+| A attention-bounce | Projectile bouncing (duration ∝ √height) escalating + airborne speed stretch + a 2f landing squash + a ripple splash, neighbors rack-focusing out of focus, the camera pushing in to scale 1.08 on the peak jump, and after settling a corner badge + the panel springing open | Introducing a new feature: "look at me" → the camera looks at it → it opens the panel |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| icon 尺寸 | 360–400px 高（半屏特写；demo 图标 360） | 角落小图标做表演没人看见——表演者必须占 C 位 |
-| 递增弹跳 | 4 跳 0.35→0.6→0.85→1.2 倍 icon 高，空中 14/18/22/26f（∝ √高度） | 等高连跳读作 loading；递增才是"越喊越大声"；时长不随高度变读作失重 |
-| 落地挤压 | 接触 2f，压扁量 0.1→0.2 递增（末跳宽 1.2x 高 0.8x），末跳阻尼余弦回稳 | squash 缺席=没有重量 |
-| 镜头推近 | 末跳 72–90f smooth 推 8%；邻居 30–96f 失焦到 7px、降饱和 30% | 镜头动作把"被吸引"的观众视角演出来 |
+| Icon size | 360–400px tall (half-screen close-up; the demo icon is 360) | A performance by a small corner icon is unseen — the performer must take the center position |
+| Escalating bounces | 4 jumps of 0.35→0.6→0.85→1.2 times the icon height, airtime 14/18/22/26f (∝ √height) | Equal-height consecutive jumps read as a loading indicator; escalating is "calling louder and louder"; a duration that does not vary with height reads as weightless |
+| Landing squash | contact 2f, the squash amount escalating 0.1→0.2 (the last jump 1.2x wide, 0.8x tall), the last jump settling with a damped cosine | The absence of squash = no weight |
+| Camera push-in | the last jump 72–90f smooth push of 8%; neighbors defocusing to 7px over 30–96f, desaturating 30% | The camera action acts out the viewer's "being drawn in" |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 同批 bell-swing-alert（铃铛甩摆）淘汰无附言——挂点摆动型 icon
-  表演相性存疑，做新 icon 表演优先弹跳/爆发型
-- 首版曾出画框（末跳最高点顶出），弹跳高度与画面上留白先算像素
-  （demo：地面 960、图标 360、末跳顶点 168px，推近 8% 后约 119px）
-- 声音：每次落地一声"duk"音调递升，面板弹出一声轻"叮"
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material — the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- The same batch's bell-swing-alert (a bell swinging) was eliminated without comment — a hanging-point swinging icon
+  performance is of doubtful compatibility, so for new icon performances prefer bounce / burst types
+- The first version went out of frame (the last jump's apex pushed out), so work out the bounce height and the headroom above in pixels first
+  (demo: ground 960, icon 360, last-jump apex 168px, about 119px after the 8% push-in)
+- Sound: one "duk" on each landing with rising pitch, and one light "ding" when the panel pops out
 
-## 参考实现
+## Reference implementation
 demos/effects/icon-performance-moves/
-（AttentionBounce.tsx）
+(AttentionBounce.tsx)
