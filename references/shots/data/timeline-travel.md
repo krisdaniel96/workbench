@@ -1,44 +1,44 @@
 ---
 name: timeline-travel
-一句话: 时间轴横移——镜头沿水平刻度轴加速掠过版本刻度，每过一格卡片弹立短停，末刻度急停推近
-适用: changelog/里程碑/发展史段落（"我们一直在发货"的另一种拍法）；与 scroll-brake-moves 分工：那卡是纵向列表急刹，本卡是横向时间旅行
+一句话: Timeline travel: the camera accelerates along a horizontal tick axis past version ticks, a card pops up and pauses briefly at each tick, and it brakes hard and pushes in at the last tick
+适用: Changelog / milestone / history segments (another way to shoot "we keep shipping"); division of labor with scroll-brake-moves: that card is a vertical list hard brake, this card is a horizontal time journey
 时长: 4–5s
-能量: 中高（加速→急刹的节奏型镜头）
+能量: Medium-high (an accelerate-then-brake rhythm shot)
 标签: camera
 ---
 
-## 意图
-把产品的版本史拍成一次沿时间轴的旅行（《反恐王国》片头判例）：
-镜头缓起→冲刺→急刹三段变速横移，v1.0/v2.0/v3.0 刻度依次掠过，
-每过一格对应卡片从刻度线上 spring 弹立——历史在窗外闪过，
-急停在"今天"并推近。速度本身讲"发展快"，急停讲"现在最重要"。
+## Intent
+Shoot the product's version history as a journey along a timeline (the precedent of the Kingdom opening titles):
+the camera makes a three-speed horizontal move of slow start → sprint → hard brake, with the v1.0/v2.0/v3.0 ticks sweeping past in turn,
+and as it passes each tick the matching card springs up from the tick line. History flashes by outside the window,
+and the camera stops hard on "today" and pushes in. The speed itself says "developing fast", and the hard stop says "now is what matters most".
 
-## 动作阶段
-| 阶段 | 帧段参考 | 内容 |
+## Action phases
+| Phase | Frame range (reference) | Content |
 |------|------|------|
-| 1 静置 | f0–12 | 空轴 + 首刻度定住 |
-| 2 加速掠过 | ~f12–100 | 世界层 translateX 分段缓动：缓起→冲刺→末 12% 急刹 |
-| 3 弹卡 | 掠过中 | 相机扫过刻度前 6f 卡片起弹（spring damping ~11 明显过冲），底边为轴 scaleY 立起 |
-| 4 急停推近 | 急停帧起 10f | scale 1→1.28 推近末刻度（out cubic），接静止 ≥30f |
+| 1 Rest | f0–12 | An empty axis + the first tick held in place |
+| 2 Accelerating pass | ~f12–100 | World-layer translateX with piecewise easing: slow start → sprint → hard brake over the last 12% |
+| 3 Card pop | during the pass | The card starts popping 6f before the camera sweeps the tick (spring damping ~11, clear overshoot), standing up with scaleY from its bottom edge as the axis |
+| 4 Hard stop and push-in | 10f from the stop frame | scale 1→1.28 pushes in on the last tick (out cubic), followed by ≥30f of stillness |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 变速曲线 | 输入断点 [0,0.15,0.88,1]→输出 [0,0.055,0.9,1] | 中段不够快就没有"旅行感"；全程匀速即廉价 PPT |
-| 弹立时机 | 相机到达刻度前 6f 起弹，由 camXAt 反查 | 到了才弹观众已经错过；早太多读作预告 |
-| 刻度密度 | 主刻度 3–5 个 + 次刻度小点若干 | 次刻度点是速度感的参照物，删掉就感觉不到快 |
-| 急停推近 | 1→1.28 / 10f | 不推近急停就只是"停了"，推近才是"到了" |
+| Speed curve | input breakpoints [0,0.15,0.88,1] → output [0,0.055,0.9,1] | If the middle is not fast enough there is no "journey feel"; constant speed all the way is a cheap slide deck |
+| Pop timing | the card starts popping 6f before the camera reaches the tick, looked up backwards from camXAt | Popping only on arrival means the viewer has already missed it; too early reads as a preview |
+| Tick density | 3–5 major ticks + a few minor tick dots | The minor tick dots are the reference for the sense of speed, and without them you cannot feel the speed |
+| Hard-stop push-in | 1→1.28 / 10f | A hard stop without a push-in is just "stopped", and the push-in is "arrived" |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 中段冲刺快到卡片糊时可叠 CameraMotionBlur（只包快速段，轮 #8 判例）
-- 急停后静止预算前置：demo 首版静止只有 25f 不达标，急停帧前移才够
-  ——排时间线时先给末段留 ≥30f 再倒推行程
-- 每张弹立卡片是信息位：实战放真实版本亮点截图/一句话，
-  掠过速度要保证至少末两张能读（Q6 同源）
-- 声音：每次弹立一声轻打点，急停一声 impact（S2 同源）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material, so the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- When the middle sprint is so fast the cards smear, a CameraMotionBlur can be layered (wrapping only the fast segment, the round #8 precedent)
+- Budget the stillness after the stop up front: the demo's first version had only 25f of stillness and fell short, and it only worked after moving the stop frame earlier;
+  when laying out the timeline, first reserve ≥30f for the last segment and then work back through the travel distance
+- Each popped card is an information slot: in real use put a real version-highlight screenshot / one line, and
+  make sure the pass speed lets at least the last two be read (same origin as Q6)
+- Sound: a light tick for each pop and an impact for the hard stop (same origin as S2)
 
-## 参考实现
+## Reference implementation
 demos/data/timeline-travel/
-（TimelineTravel.tsx）
+(TimelineTravel.tsx)

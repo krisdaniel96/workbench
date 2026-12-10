@@ -1,48 +1,48 @@
 ---
 name: before-after-slider-scrub
-一句话: 前后对比拉杆——"处理前/后"两版叠放，分割杆先猛甩后慢扫，杆过处新版"显影"揭出
-适用: AI 增强/优化/重构类功能的效果对比段落（"用前 vs 用后"一镜讲清）
+一句话: Before/after slider: the "before" and "after" versions are stacked, the divider whips out fast then sweeps slowly, and the new version is "developed" into view as the bar passes
+适用: The result-comparison segment for AI enhancement / optimization / refactoring features ("with vs without" explained in one shot)
 时长: 4–5s
-能量: 中（快甩是打击点，慢扫是阅读期）
+能量: Medium (the fast whip is the hit, the slow sweep is the reading period)
 标签: interaction
 ---
 
-## 意图
-AI 图像产品发布片的标准对比语法：同一画面"处理前"（低对比灰蒙）
-与"处理后"（清晰版）叠放，带圆手柄的竖分割杆先从左端猛甩到 70%
-（overshoot 回弹）、停一拍，再以约 1/5 的速度慢扫回来让观众看清
-差异——**快甩慢扫的速度对比就是节奏**：快甩宣告"变了"，
-慢扫证明"变在哪"。
+## Intent
+The standard comparison grammar of AI image product launch films: the same picture "before" processing (low-contrast, grayish)
+and "after" (the sharp version) are stacked, and a vertical divider with a round handle first whips from the left end to 70%
+(overshoot and settle back), pauses a beat, and then sweeps back at about 1/5 of that speed so the viewer can see the
+difference clearly. **The speed contrast of fast whip and slow sweep is the rhythm**: the fast whip announces "it changed",
+and the slow sweep proves "where it changed".
 
-## 动作阶段
-| 阶段 | 帧段参考 | 内容 |
+## Action phases
+| Phase | Frame range (reference) | Content |
 |------|------|------|
-| 1 静置 | f0–14 | 杆停 8%，画面几乎全是"处理前"；f10–14 先向左预备回拉到 6.5% |
-| 2 快甩 | 12f | 8%→76%（out cubic）过冲 |
-| 3 回弹 | 12f | 76%→70% |
-| 4 停顿 | ~18f | 让观众看清 after |
-| 5 慢扫 | ~48f | 70%→40% 二次展示差异 |
-| 6 定格 | 末 ≥40f | 真静止 |
+| 1 Rest | f0–14 | The bar rests at 8%, the picture is almost all "before"; f10–14 first pulls back left to 6.5% as a wind-up |
+| 2 Fast whip | 12f | 8%→76% (out cubic) with overshoot |
+| 3 Settle back | 12f | 76%→70% |
+| 4 Pause | ~18f | Let the viewer see the after clearly |
+| 5 Slow sweep | ~48f | 70%→40%, showing the difference a second time |
+| 6 Freeze | last ≥40f | True stillness |
 
-## 参数表
-| 参数 | 典型值 | 调节手感 |
+## Parameter table
+| Parameter | Typical value | Tuning feel |
 |------|--------|----------|
-| 速度比 | 快甩 12f vs 慢扫 48f，约 5:1 | 比例 <3:1 节奏对比不可感 |
-| 揭示 | after 层 clip-path inset 右边界跟随杆 x | 杆和揭示边界错位即穿帮 |
-| 手柄 | 圆形手柄 + 速度差分驱动 scaleX 微拉伸（峰值 1.18），静止自动归 1 | 拉伸给手柄"被甩"的重量感 |
-| before 处理 | 低对比灰蒙版 | before 太难看是自黑，"差"要可信（真实旧版/未优化态） |
-| 角标 | BEFORE/AFTER 角标放内容区 | demo 判例：初版压住侧栏/头像穿帮 |
+| Speed ratio | fast whip 12f vs slow sweep 48f, about 5:1 | A ratio <3:1 makes the rhythm contrast imperceptible |
+| Reveal | the right edge of the after layer's clip-path inset follows the bar x | A mismatch between the bar and the reveal edge is a glitch |
+| Handle | round handle + a slight scaleX stretch driven by the speed difference (peak 1.18), returning to 1 automatically at rest | The stretch gives the handle the weight of being "whipped" |
+| Before treatment | low-contrast grayish veil | A before that is too ugly is self-sabotage; the "bad" must be believable (a real old version / unoptimized state) |
+| Corner labels | put the BEFORE/AFTER corner labels in the content area | Demo precedent: the first version covered the sidebar / avatar and was a glitch |
 
-## 已知坑
-- demo 在灰阶/占位素材上调校通过——参数是调校起点非实战定稿，
-  首次实战须以真实素材回验
-- 两版必须同布局同机位——布局不同读作两个页面，对比失效
-  （theme-switch-moves 同款约束）
-- 实战 before/after 都用真实截图（Q1）：before 是注入旧数据/关闭
-  功能的真实态，不手搓"故意丑"的假 before
-- 慢扫终点停 40% 而非 0%——留一段 after 在画面上定格（结论可见）
-- 声音：快甩一声 whoosh + 回弹轻 tick，慢扫无声或极轻摩擦音（S4）
+## Known pitfalls
+- The demo was tuned on grayscale / placeholder material, so the parameters are a tuning starting point and not final for real use;
+  the first real use must be re-verified with real material
+- The two versions must have the same layout and the same camera position: a different layout reads as two pages and the comparison fails
+  (the same constraint as theme-switch-moves)
+- In real use, both before and after use real screenshots (Q1): the before is a real state with old data injected / the feature turned off,
+  and a fake "deliberately ugly" before is not hand-built
+- The slow sweep ends at 40% rather than 0%, leaving a stretch of the after frozen on screen (the conclusion is visible)
+- Sound: one whoosh for the fast whip + a light tick for the settle-back, and the slow sweep is silent or a very light friction sound (S4)
 
-## 参考实现
+## Reference implementation
 demos/data/before-after-slider-scrub/
-（BeforeAfterSliderScrub.tsx）
+(BeforeAfterSliderScrub.tsx)

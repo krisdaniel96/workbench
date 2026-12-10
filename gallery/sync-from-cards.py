@@ -29,7 +29,7 @@ def parse_card(path):
             if ':' in line:
                 k, v = line.split(':', 1)
                 fm[k.strip()] = v.strip()
-    im = re.search(r'^## 意图\n(.*?)(?=\n## )', text, re.S | re.M)
+    im = re.search(r'^## (?:意图|Intent)\n(.*?)(?=\n## )', text, re.S | re.M)
     intention = re.sub(r'\s*\n\s*', ' ', im.group(1).strip()) if im else None
     return fm, intention
 
